@@ -45,7 +45,7 @@ class GameSense():
 
     def send_request(self, endpoint, body):
         try:
-            response = requests.post(self.address + endpoint, json = body)
+            response = requests.post(self.address + endpoint, json = body, timeout = 5)
             response.raise_for_status()
             # print("200 OK")
             return 0
@@ -53,10 +53,10 @@ class GameSense():
             print(f"Error HTTP: {http_err}")
             my_e = type(http_err)(f"Error while sending the request.\n{http_err}")
             raise my_e from http_err
-        except requests.exceptions.Timeout:
+        except requests.exceptions.Timeout as timeout_err:
             print("Error: Timeout")
-            my_e = type(http_err)(f"Error while sending the request.\nTimeout")
-            raise my_e from http_err
+            my_e = type(timeout_err)(f"Error while sending the request.\nTimeout")
+            raise my_e from timeout_err
         except requests.exceptions.RequestException as req_err:
             print(f"Request Error: {req_err}")
             my_e = type(req_err)(f"Error while sending the request.\n{req_err}")

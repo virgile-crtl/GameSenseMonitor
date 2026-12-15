@@ -26,7 +26,6 @@ jobs:
           python --version
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
-          python -m pip install nuitka
 
       - name: Build with Nuitka
         run: |
@@ -43,7 +42,8 @@ jobs:
 
       - name: Build installer with Inno Setup
         run: |
-          iscc ".\GameSenseMonitor.iss"
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          iscc "/DMyAppVersion=$version" ".\GameSenseMonitor.iss"
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2

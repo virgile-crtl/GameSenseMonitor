@@ -2,7 +2,10 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "GameSenseMonitor"
-#define MyAppVersion "1.0"
+; The CI passes the version from the git tag (/DMyAppVersion=x.y.z)
+#ifndef MyAppVersion
+  #define MyAppVersion "1.0"
+#endif
 #define MyAppPublisher "VirgileCrtl"
 #define MyAppExeName "GameSenseMonitor.exe"
 
@@ -37,6 +40,10 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runascurrentuser shellexec
+
+[UninstallRun]
+; Removes the game from SteelSeries Engine; silently ignored if Engine isn't running
+Filename: "powershell.exe"; Parameters: "-NoProfile -Command ""try {{ $p = Join-Path $env:PROGRAMDATA 'SteelSeries\SteelSeries Engine 3\coreProps.json'; $a = (Get-Content $p -Raw | ConvertFrom-Json).address; Invoke-RestMethod -Method Post -Uri ('http://' + $a + '/remove_game') -ContentType 'application/json' -Body (@{{ game = 'MONITOR' } | ConvertTo-Json) -TimeoutSec 5 } catch {{}"""; Flags: runhidden; RunOnceId: "RemoveGameSense"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\assets"

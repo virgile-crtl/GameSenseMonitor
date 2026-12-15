@@ -1,13 +1,10 @@
 import json, os, sys, time
 
 def get_resource_path(relative_path):
-    if getattr(sys, 'frozen', False):
-        # Si exécuté en mode PyInstaller
-        base_path = sys._MEIPASS
-    else:
-        # Mode script normal (non compilé)
-        base_path = os.path.abspath(".")
-
+    base_path = os.path.dirname(os.path.abspath(__file__))
+    if "__compiled__" not in globals():
+        # Not compiled by Nuitka: assets are at repo root, one level above src/
+        base_path = os.path.dirname(base_path)
     return os.path.join(base_path, relative_path)
 
 def saved_config(popUp, config):
@@ -31,7 +28,7 @@ def connection_with_sonar(controller, gameSense, popUp, menu):
         for event in controller.get_event_to_bind():
             gameSense.bind_event(event)
     except Exception as e:
-        popUp.error_restart("Error during connection with Sonar.\nSonar must be running." +
+        popUp.error_restart("Error during connection with SteelSeries Engine.\nSteelSeries Engine must be running.\n" +
         "Verify if it is running in the background.\nOtherwise, start it and click on 'Restart'.", f"{e}", menu)
         sys.exit(1)
 
@@ -72,7 +69,8 @@ def load_config_files():
         return infos
 
 def reset_counter(controller, error_count, infos):
-    if controller.get_timer() >= infos["display_info_time"]:
+    # timer counts sends, not seconds
+    if controller.get_timer() * infos["refresh_rate"] >= infos["display_info_time"]:
         controller.set_timer(0)
         time.sleep(infos["display_volume_time"])
         return 0

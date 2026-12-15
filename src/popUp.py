@@ -17,10 +17,12 @@ class Popup(Exception):
         if result == 11:
             result = ctypes.windll.user32.MessageBoxW(0, full_message, "Détails de l'erreur", 0x00000045)
             if result == 4:
-                menu.terminate()
-                menu.join()
-                subprocess.run([sys.executable, sys.argv[0]])
+                self.restart(menu)
         elif result == 10:
-            menu.terminate()
-            menu.join()
-            subprocess.run([sys.executable, sys.argv[0]])
+            self.restart(menu)
+
+    def restart(self, menu):
+        menu.terminate()
+        menu.join()
+        # Popen doesn't wait: the old instance can exit right after
+        subprocess.Popen([sys.executable, sys.argv[0]])

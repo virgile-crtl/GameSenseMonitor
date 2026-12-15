@@ -15,9 +15,10 @@ def main_loop(controller, data, gameSense, menu, popUp, infos, config):
                 data.get_all_info(), infos["current_event"]))
             except Exception as e:
                 error_count = error_count + 1
+                time.sleep(infos["refresh_rate"])
                 if error_count >= infos["display_info_time"] / 2:
-                    popUp.error_restart(f"Error while sending data to Sonar.\n" +
-                    "Verify that Sonar is still running.\n" +
+                    popUp.error_restart(f"Error while sending data to SteelSeries Engine.\n" +
+                    "Verify that SteelSeries Engine is still running.\n" +
                     "Otherwise, restart it and click on 'Restart'.\n" +
                     "If it is running, restart it and click on 'Restart'.", f"{e}", menu)
                     sys.exit(1)

@@ -47,7 +47,15 @@ A Python application that displays monitoring information on the **SteelSeries A
    pip install -r requirements.txt
    ```
 
-3. **Compile the application** using Nuitka:
+3. **Run without compiling** (from an administrator PowerShell, required to read CPU temperatures):
+
+   ```powershell
+   py src/main.py
+   ```
+
+   Stop it with `Ctrl+C` or **Quit** in the tray menu.
+
+4. **Compile the application** using Nuitka:
 
    Before using the installer, compile the Python application into a standalone folder with the following command:
 
@@ -60,7 +68,7 @@ A Python application that displays monitoring information on the **SteelSeries A
      --windows-uac-admin --output-filename=GameSenseMonitor.exe src/main.py
    ```
 
-   This produces `GameSenseMonitor.dist` containing `GameSenseMonitor.exe` and all dependencies.
+   This produces `main.dist` containing `GameSenseMonitor.exe` and all dependencies.
 
 ## 🤝 Contributing
 
