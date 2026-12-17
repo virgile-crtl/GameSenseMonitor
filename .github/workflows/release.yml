@@ -33,6 +33,8 @@ jobs:
             --include-data-files=assets/lib/LibreHardwareMonitorLib.dll=assets/lib/ `
             --include-data-files=assets/icons/appIcon.ico=assets/icons/ `
             --include-data-files=assets/config/appConfig.json=assets/config/ `
+            --include-data-files=assets/web/sonar-widget.html=assets/web/ `
+            --include-data-files=assets/web/sonar-phonebox.html=assets/web/ `
             --follow-imports --windows-icon-from-ico=assets/icons/appIcon.ico `
             --windows-uac-admin --output-filename=GameSenseMonitor.exe src/main.py
 

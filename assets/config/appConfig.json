@@ -85,6 +85,9 @@
         "display_volume_time": 3,
         "display_info_time": 45,
         "current_event": "HOUR_TEMP_INFO",
-        "task_activation": "No"
+        "task_activation": "No",
+        "headset_enabled": true,
+        "sonar_screen": "off",
+        "sonar_ui_port": 8767
     }
 }

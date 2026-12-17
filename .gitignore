@@ -7,3 +7,7 @@ GameSenseMonitor/
 **/__pycache__
 
 GameSenseMonitor_Installer.exe
+
+# User profiles saved by the Sonar page
+assets/config/profiles.json
+docs

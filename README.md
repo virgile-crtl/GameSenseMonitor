@@ -24,6 +24,33 @@ A Python application that displays monitoring information on the **SteelSeries A
 
 ---
 
+## 🎛️ Sonar screen
+
+GameSenseMonitor can serve a touch page to control SteelSeries Sonar (volumes, mutes, devices, presets) on a second screen.
+Choose the target in the tray menu: **Sonar screen → Xeneon / PhoneBox**.
+
+- **Corsair Xeneon Edge**: display `http://127.0.0.1:8767/` in a Xeneon Edge widget. The page is only reachable from this PC.
+- **PhoneBox**: add a web page widget with the URL `http://<PC IP>:8767/`. The page is then reachable from the network: open the port for your tablet only (administrator PowerShell):
+
+  ```powershell
+  New-NetFirewallRule -DisplayName "GameSenseMonitor Sonar" -Direction Inbound -Protocol TCP -LocalPort 8767 -RemoteAddress <tablet IP> -Action Allow
+  ```
+
+  Windows may also ask whether to allow GameSenseMonitor on networks. Whatever you answer, that prompt creates rules for the whole
+  program (Allow on every port, or Block) that override the rule above. Disable them:
+
+  ```powershell
+  Get-NetFirewallApplicationFilter -Program "*\GameSenseMonitor.exe" | Get-NetFirewallRule | Disable-NetFirewallRule
+  ```
+
+> ⚠️ In PhoneBox mode, the firewall rule is the only protection. Without it, anyone on your network can control Sonar.
+> Unlike PhoneBox itself (TLS + pairing key), the connection is neither encrypted nor authenticated.
+
+The port can be changed with `sonar_ui_port` in `assets/config/appConfig.json`: restart the app, then use the new port
+in the widget URL and the firewall rule. An update resets it to 8767.
+
+---
+
 ## 🧰 Prerequisites for development
 
 - **Python 3.x**
@@ -64,6 +91,8 @@ A Python application that displays monitoring information on the **SteelSeries A
      --include-data-files=assets/lib/LibreHardwareMonitorLib.dll=assets/lib/ \
      --include-data-files=assets/icons/appIcon.ico=assets/icons/ \
      --include-data-files=assets/config/appConfig.json=assets/config/ \
+     --include-data-files=assets/web/sonar-widget.html=assets/web/ \
+     --include-data-files=assets/web/sonar-phonebox.html=assets/web/ \
      --follow-imports --windows-icon-from-ico=assets/icons/appIcon.ico \
      --windows-uac-admin --output-filename=GameSenseMonitor.exe src/main.py
    ```

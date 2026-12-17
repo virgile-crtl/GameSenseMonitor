@@ -43,6 +43,14 @@ class GameSense():
     def send_event(self, body):
         return self.send_request(self.endpoint.SEND_EVENT, body)
 
+    def is_running(self):
+        # Any HTTP answer, even an error code, means SteelSeries is up
+        try:
+            requests.get(self.address, timeout = 5)
+            return True
+        except requests.exceptions.RequestException:
+            return False
+
     def send_request(self, endpoint, body):
         try:
             response = requests.post(self.address + endpoint, json = body, timeout = 5)

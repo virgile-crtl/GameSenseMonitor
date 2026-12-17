@@ -59,6 +59,16 @@ def load_config_files():
         if not "task_activation" in infos["app_config_values"]:
             raise Exception("The configuration file seems corrupted.\n"+
             "Error while getting the task activation.\n")
+        if not "headset_enabled" in infos["app_config_values"]:
+            raise Exception("The configuration file seems corrupted.\n"+
+            "Error while getting the headset screen activation.\n")
+        if infos["app_config_values"].get("sonar_screen") not in ("off", "xeneon", "phonebox"):
+            raise Exception("The configuration file seems corrupted.\n"+
+            "Error while getting the sonar screen.\n")
+        port = infos["app_config_values"].get("sonar_ui_port")
+        if not isinstance(port, int) or not 1 <= port <= 65535:
+            raise Exception("The configuration file seems corrupted.\n"+
+            "The sonar UI port must be a number between 1 and 65535.\n")
         i = 0
         for event in event_to_register:
             if event.get("event", "") == infos["app_config_values"]["current_event"]:

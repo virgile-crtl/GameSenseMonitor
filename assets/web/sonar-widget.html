@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonar Mixer</title>
+<style>
+*{box-sizing:border-box;margin:0;touch-action:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#05060d;color:#eef0fa;font-family:"Segoe UI Variable","Segoe UI",sans-serif}
+body{background:#05060d}
+svg{fill:currentColor}
+#stage{position:absolute;left:0;top:0;width:2560px;height:720px;transform-origin:0 0;overflow:hidden;background:radial-gradient(ellipse at 0 100%,#3a1170 0,transparent 35%),radial-gradient(ellipse at 100% 100%,#0b2a6e 0,transparent 35%),linear-gradient(#05060d,#0a0b1a)}
+#app{height:100%;display:grid;grid-template-rows:14% 1fr 13%;padding:0 30.72px}
+.hd{display:flex;align-items:center;gap:40.96px}
+.logo{display:flex;align-items:center;gap:15.36px;font-weight:700}
+.logo svg{width:31.68px;height:31.68px}
+.logo b{font-size:36px;letter-spacing:-.03em;line-height:1}
+.sub{font-size:18.4px;line-height:1.25;color:#aab1d0;letter-spacing:.04em;border-left:1px solid #232846;padding-left:30.72px}
+.sp{flex:1}
+.clock{text-align:center;font-size:23.04px;font-weight:600;line-height:1.15}
+.clock small{display:block;font-size:18.4px;font-weight:400;color:#c3c8e0}
+.prof small{display:block;font-size:14.7px;color:#8d94b3;letter-spacing:.05em}
+.prof{font-size:20.16px;font-weight:600}
+.main{display:flex;gap:23.04px;min-height:0;padding:7.2px 0}
+.pn{background:linear-gradient(#0e1020,#090a16);border:1px solid #1d2140;border-radius:16px}
+.left{width:322.56px;padding:7.2px 23.04px;display:flex;flex-direction:column;justify-content:space-around}
+.it{display:flex;align-items:center;gap:20.48px;padding:7.2px 0;border-bottom:1px solid #1c2038;font-size:19.4px;color:#aab1d0}
+.it:last-child{border:0}
+.it i{width:51.6px;height:51.6px;border-radius:50%;background:#171a2e;display:grid;place-items:center;flex:none}
+.it i svg{width:27.6px;height:27.6px;color:#c8cde6}
+.it b{display:block;color:#fff;font-size:20.3px;font-weight:600}
+.it.son{color:#37a4ff}.it.son i svg{color:#37a4ff}.it.son b{color:#37a4ff}
+.ch{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:11.52px 7.68px 10.08px;border:2px solid var(--c);border-radius:18px;background:linear-gradient(#0c0e1c,#06070f);box-shadow:0 0 18px -6px var(--c),inset 0 0 22px -14px var(--c)}
+.ch .ic{width:55.3px;height:55.3px;color:var(--c);flex:none;margin-top:6px}
+.ch .nm{font-size:27.6px;font-weight:600;margin:10px 0 10px}
+.sw{flex:1;min-height:0;display:flex;gap:40.96px;justify-content:center;width:100%}
+.mt{display:flex;flex-direction:column-reverse;gap:3.6px;justify-content:flex-start;padding:1.44px 0}
+.mt s{width:24.48px;height:7.92px;border-radius:2px;background:#161a2c}
+.mt s.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.tw{width:50.4px;position:relative;cursor:pointer}
+.tr{position:absolute;left:50%;top:12.24px;bottom:12.24px;width:10.8px;margin-left:-5.4px;border-radius:7.2px;background:#1a1d30;overflow:visible}
+.fl{position:absolute;left:0;right:0;bottom:0;border-radius:7.2px;background:linear-gradient(var(--c),color-mix(in srgb,var(--c) 40%,#000))}
+.th{position:absolute;left:50%;width:36px;height:25.92px;margin:0 0 -12.96px -18px;border-radius:5.76px;background:linear-gradient(#f4f6ff,#a9afc8);box-shadow:0 2px 8px #000}
+.pc{font-size:29.5px;font-weight:600;margin:7.2px 0}
+.bt{width:70%;height:50.4px;border-radius:8.64px;border:1px solid #2a2f4a;background:#0a0c18;color:#cfd3ea;display:grid;place-items:center}
+.bt svg{width:33.2px;height:33.2px}
+.ch.mu .bt{color:#ff3b4e;border-color:#ff3b4e;background:#2a0d12}.ch.mu .fl{filter:grayscale(1) brightness(.5)}.ch.mu .mt s.on{background:#555;box-shadow:none}
+.mst{flex:1.55;position:relative;border-color:#2a2f4e;--c:#37a4ff;box-shadow:0 0 30px -10px #6a3cff}
+.mst:before,.mst:after{content:"";position:absolute;top:8%;bottom:8%;width:3px;border-radius:2px}
+.mst:before{left:-2px;background:linear-gradient(#6a3cff,#ff3fd0,#ff9a1f,#2fe07a,#37a4ff)}
+.mst:after{right:-2px;background:linear-gradient(#37a4ff,#2fe07a,#ff9a1f,#ff3fd0,#6a3cff)}
+.mst .ic{color:#e9ecff}
+.kn{flex:1;min-height:0;aspect-ratio:1;position:relative;margin:2.88px 0;cursor:pointer}
+.kn svg{width:100%;height:100%}
+.kn .ci{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(#1b1e33,#06070f);display:grid;place-items:center}
+.kn .ci svg{width:55%;height:55%;color:#fff}
+.mst .pc{font-size:42.4px}
+.mst .bt{height:50.4px;width:58%}
+.right{width:537.6px;padding:10.08px 28.16px;display:flex;flex-direction:column}
+.right h4{font-size:21.2px;font-weight:600;color:#dfe3f5;margin-bottom:8.64px}
+.mx{display:flex;gap:25.6px}
+.rw{display:flex;align-items:center;gap:17.92px;font-size:21.2px;height:46.1px;color:#dfe3f5}
+.rw u{width:20.3px;height:20.3px;border-radius:50%;background:var(--c)}
+.rw span{flex:1}.rw em{font-style:normal;color:#c3c8e0}
+.bars{display:flex;gap:12.8px;align-items:flex-end;padding-bottom:3.6px}
+.bars div{display:flex;flex-direction:column-reverse;gap:2.88px}
+.bars s{width:9.36px;height:6.48px;border-radius:2px;background:#161a2c}
+.bars s.on{background:var(--c)}
+.ps{margin-top:auto}
+.pr{display:flex;align-items:center;gap:20.48px;height:46.1px;margin-top:5.04px;padding:0 20.48px;border-radius:8.64px;background:#141729;border:1px solid #232846;font-size:20.3px;color:#c3c8e0;cursor:pointer}
+.pr svg{width:25.8px;height:25.8px}
+.pr.on{border:2px solid #37a4ff;color:#fff;background:#0c1a30}
+.ft{display:flex;align-items:center;gap:30.72px;padding-bottom:10.08px}
+.ln{flex:1;height:5px;border-radius:3px}
+.l1{background:linear-gradient(90deg,#37a4ff,#a35cff)}
+.l2{background:linear-gradient(90deg,#ff3fd0,#ff9a1f,#2fe07a)}
+.ftt{display:flex;align-items:center;gap:20.48px;font-size:18.72px;letter-spacing:.3em;font-weight:500}
+.ftt svg{width:24.48px;height:24.48px}
+.sd{display:flex;gap:51.2px;padding:7.2px 30.72px;font-size:19.4px;color:#8d94b3;align-items:center}
+.sd div{display:flex;align-items:center;gap:20.48px}.sd svg{width:35px;height:35px}
+.sd small{display:block;font-size:19.4px;color:#aab1d0}.sd .a small{color:#37a4ff}
+#ad{position:absolute;right:17.92px;bottom:2.16px;font-size:9.36px;color:#6d7494;display:flex;align-items:center;gap:10.24px;z-index:5}
+#ad i{width:6.48px;height:6.48px;border-radius:50%;background:#ff3b4e}#ad.ok i{background:#2fe07a}
+#ad input{width:122.4px;font-size:9.36px;padding:0.72px 3.6px;background:#0a0c18;color:#cfd3ea;border:1px solid #2a2f4a;border-radius:4px;user-select:text;touch-action:auto}
+#ad button{font-size:9.36px;padding:0.72px 4.32px;background:#0a0c18;color:#cfd3ea;border:1px solid #2a2f4a;border-radius:4px}
+.right{padding:12px 28px}.rw{height:36px}.pr{height:40px;margin-top:6px}.right h4{margin-bottom:6px}.ps{padding-top:8px}
+.pr{height:36px;margin-top:4px;gap:14px;padding:0 18px}
+.pr u{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}
+.pr .pnm{flex:none;width:86px}
+.pr em{flex:1;font-style:normal;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+.pr b{color:#7b8399;font-weight:400}
+#pk{position:absolute;inset:0;background:rgba(3,4,10,.8);z-index:10;display:none;align-items:center;justify-content:center}
+.pkb{width:1560px;height:560px;background:#0e1020;border:2px solid var(--c);border-radius:20px;padding:24px 32px;display:flex;flex-direction:column;box-shadow:0 0 40px -10px var(--c)}
+.pkh{display:flex;justify-content:space-between;align-items:center;font-size:34px;font-weight:600;margin-bottom:16px;color:var(--c)}
+.pkh button{font:600 24px "Segoe UI Variable","Segoe UI",sans-serif;padding:8px 28px;border-radius:12px;border:1px solid #2a2f4a;background:#0a0c18;color:#cfd3ea}
+#pkl,#pkl *{touch-action:pan-y}
+.pkw{flex:1;min-height:0;display:flex;gap:16px}
+#pki{display:none;grid-template-columns:repeat(2,46px);grid-auto-rows:1fr;gap:2px}
+#pki button{border:0;border-radius:8px;background:#141729;color:#9aa1bf;font:600 22px "Segoe UI Variable","Segoe UI",sans-serif}
+#pkl{position:relative;flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-content:start}
+.pi{height:62px;border-radius:12px;border:1px solid #232846;background:#141729;color:#c3c8e0;font:500 25px "Segoe UI Variable","Segoe UI",sans-serif;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pi.on{border:2px solid var(--c);color:#fff;background:#0c1a30}
+.pke{grid-column:1/-1;color:#7b8399;font-size:24px}
+.sd{gap:26px;padding:8px 24px}
+.fx{display:flex;align-items:center;gap:12px;cursor:pointer;padding:6px 8px;border-radius:12px;color:#8d94b3}
+.fx svg{width:34px;height:34px;flex:none}
+.fx span{font-size:20px;line-height:1.25;white-space:nowrap;color:#aab1d0}
+.fx small{display:block;font-size:19px;color:#6d7494}
+.fx.on svg,.fx.on span,.fx.on small{color:#37a4ff}
+.fx.na{opacity:.45}
+.dv{font-size:17px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 0 18px;padding:5px 16px;border-radius:10px;background:#141729;border:1px solid #232846;color:#9aa1bf;cursor:pointer}
+.it b{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pkl.two{grid-template-columns:repeat(2,1fr)}
+#toast{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:30;display:none;max-width:1500px;text-align:center;background:#2a0d12;border:2px solid #ff3b4e;color:#fff;border-radius:14px;padding:14px 28px;font-size:24px}
+#pkl.prof,#pkl.set{display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+#toast.ok{background:#0b2a1a;border-color:#2fd47a}
+.prow{display:flex;gap:12px;flex:none}
+.prow .pi:first-child{flex:1}
+.pi.sm{width:250px;font-size:22px}
+.pi.add{flex:none;border-style:dashed;color:#37a4ff}
+.srow{display:flex;justify-content:space-between;align-items:center;height:52px;flex:none;padding:0 8px 0 24px;border-radius:12px;background:#141729;border:1px solid #232846;font-size:25px;color:#c3c8e0}
+.srow .pi{height:40px;min-height:0;padding:0 18px;margin:0;font-size:21px}
+.sec{flex:none;font-size:22px;color:#7b8399;margin-top:6px}
+.hl{cursor:pointer}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="gp" viewBox="0 0 24 24"><path d="M21.58 16.09l-1.09-7.66C20.21 6.46 18.52 5 16.53 5H7.47C5.48 5 3.79 6.46 3.51 8.43l-1.09 7.66C2.2 17.63 3.39 19 4.94 19c.68 0 1.32-.27 1.8-.75L9 16h6l2.25 2.25c.48.48 1.13.75 1.8.75 1.56 0 2.75-1.37 2.53-2.91zM11 11H9v2H8v-2H6v-1h2V8h1v2h2v1zm4-1c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm2 3c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1z"/></symbol>
+<symbol id="ct" viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm4 5a1.3 1.3 0 100 2.6A1.3 1.3 0 008 9zm4 0a1.3 1.3 0 100 2.6A1.3 1.3 0 0012 9zm4 0a1.3 1.3 0 100 2.6A1.3 1.3 0 0016 9z"/></symbol>
+<symbol id="nt" viewBox="0 0 24 24"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h5V3h-7z"/></symbol>
+<symbol id="mc" viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></symbol>
+<symbol id="ax" viewBox="0 0 24 24"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm5 4a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm0 8a3 3 0 100 6 3 3 0 000-6z"/></symbol>
+<symbol id="sp" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM17 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></symbol>
+<symbol id="sm" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M15 9l6 6m0-6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="hp" viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></symbol>
+<symbol id="wv" viewBox="0 0 24 24"><path d="M4 9h2v6H4zm4-4h2v14H8zm4 3h2v8h-2zm4-3h2v14h-2zm4 4h2v6h-2z"/></symbol>
+<symbol id="gr" viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm8.4 5.5l1.8 1.4-2 3.4-2.1-.8a7.6 7.6 0 0 1-1.6.9L16 20h-4l-.3-2.6a7.6 7.6 0 0 1-1.6-.9l-2.1.8-2-3.4 1.8-1.4a7 7 0 0 1 0-1.8L6 10.9l2-3.4 2.1.8a7.6 7.6 0 0 1 1.6-.9L12 4h4l.3 2.6c.6.2 1.1.5 1.6.9l2.1-.8 2 3.4-1.8 1.4c.1.6.1 1.2 0 1.8z" transform="translate(-2 0)"/></symbol>
+<symbol id="nr" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></symbol>
+<symbol id="vs" viewBox="0 0 24 24"><path d="M4 5h16v2H4zm3 6h10v2H7zm3 6h4v2h-4z"/></symbol>
+<symbol id="so" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 4a6 6 0 110 12 6 6 0 010-12zm0 3a3 3 0 100 6 3 3 0 000-6z"/></symbol>
+<symbol id="rd" viewBox="0 0 24 24"><path d="M12 10a2 2 0 100 4 2 2 0 000-4zM7.8 7.8L6.4 6.4a8 8 0 0 0 0 11.2l1.4-1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l1.4 1.4a8 8 0 0 0 0-11.2z"/></symbol>
+</defs></svg>
+<div id="stage">
+<div id="app">
+ <div class="hd">
+  <div class="logo"><svg><use href="#so"/></svg><div><b>steelseries</b><br><b style="font-size:31.68px;font-weight:600;margin-left:7.68px">SONAR</b></div></div>
+  <div class="sub">AUDIO<br>FOR GAMERS<br>BY STEELSERIES</div>
+  <div class="sp"></div>
+  <div class="clock"><span id="tm">--:--</span><small id="dt"></small></div>
+  <div class="prof hl" id="hprof"><small>PROFIL SONAR</small><span id="hprof_n">—</span> &nbsp;⌄</div>
+  <div class="logo" style="margin-left:40.96px"><svg><use href="#so"/></svg><b style="font-size:25.92px">steelseries</b></div>
+ </div>
+ <div class="main">
+  <div class="pn left">
+   <div class="it" id="lo"><i><svg><use href="#hp"/></svg></i><div>SORTIE · <span id="lo_n">Game</span><b id="lo_d">—</b>Changer ›</div></div>
+   <div class="it" id="li"><i><svg><use href="#mc"/></svg></i><div>ENTRÉE · <span id="li_n">Mic</span><b id="li_d">—</b>Changer ›</div></div>
+   <div class="it son hl" id="lson"><i><svg><use href="#wv"/></svg></i><div>SONAR<b>Profil : <span id="lson_n">—</span> ›</b></div></div>
+   <div class="it hl" id="lset"><i><svg><use href="#gr"/></svg></i><div style="color:#fff">Paramètres Sonar ›</div></div>
+  </div>
+  <div id="chs" style="display:contents"></div>
+  <div class="pn right">
+   <h4>MIXAGE ACTUEL</h4>
+   <div class="mx"><div id="rows" style="flex:1"></div><div class="bars" id="bars"></div></div>
+   <div class="ps"><h4>PRÉRÉGLAGES ACTIFS</h4><div id="pre"></div></div>
+  </div>
+ </div>
+ <div class="ft">
+  <div class="ln l1"></div>
+  <div class="ftt"><svg><use href="#so"/></svg>STEELSERIES SONAR</div>
+  <div class="ln l2"></div>
+  <div class="pn sd" id="fx"></div>
+ </div>
+</div>
+<div id="toast"></div>
+<div id="pk"><div class="pkb"><div class="pkh"><span id="pkt"></span><button id="pkx">Fermer</button></div><div class="pkw"><div id="pkl"></div><div id="pki"></div></div></div></div>
+<div id="ad"><i></i><span id="adt">Sonar</span></div>
+</div>
+<script>
+// Fixed 2560x720 canvas (Xeneon Edge), scaled uniformly to the window: no stretching
+(function(){
+  var st = document.getElementById('stage');
+  function fit(){
+    var w = document.documentElement.clientWidth || innerWidth, h = document.documentElement.clientHeight || innerHeight;
+    if (!w || !h) return;
+    var k = Math.min(w / 2560, h / 720);
+    st.style.transform = 'translate(' + ((w - 2560 * k) / 2) + 'px,' + ((h - 720 * k) / 2) + 'px) scale(' + k + ')';
+  }
+  addEventListener('resize', fit); addEventListener('load', fit); fit();
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
+  setInterval(fit, 2000);
+})();
+var QS = new URLSearchParams(location.search).get('sonar') || '';
+// Servi par le pont (http://127.0.0.1:8765/) : même origine. Ouvert en fichier : on vise le pont.
+var BASE = (QS || (location.protocol === 'http:' ? location.origin : 'http://127.0.0.1:8765')).replace(/\/+$/, '');
+var CH = [
+ {k:'game',n:'Game',c:'#3b8cff',i:'gp'},{k:'chatRender',n:'Chat',c:'#9b5cff',i:'ct'},{k:'media',n:'Media',c:'#ff3fd0',i:'nt'},
+ {k:'master',n:'MASTER',c:'#37a4ff',i:'so'},
+ {k:'chatCapture',n:'Mic',c:'#ff9a1f',i:'mc'},{k:'aux',n:'Aux',c:'#2fe07a',i:'ax'}];
+var MIX = ['game','chatRender','media','chatCapture','aux'];
+var S = {}, busy = {}, by = {}, SEG = 16, R = 80, SW = 377;
+var chs = document.getElementById('chs');
+
+function segs(n,cls){ var h=''; for(var i=0;i<n;i++) h+='<s></s>'; return h; }
+CH.forEach(function(ch){
+  S[ch.k] = {v:0, m:false}; by[ch.k] = ch;
+  var e = document.createElement('div');
+  e.className = 'ch' + (ch.k==='master' ? ' mst' : ''); e.style.setProperty('--c', ch.c);
+  var mid = ch.k==='master'
+   ? '<div class="kn"><svg viewBox="0 0 200 200"><defs><linearGradient id="kg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3fd0"/><stop offset=".5" stop-color="#9b5cff"/><stop offset="1" stop-color="#37d6ff"/></linearGradient></defs>'+
+     '<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#1a1d30" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+SW+' 600" transform="rotate(135 100 100)"/>'+
+     '<circle class="kv" cx="100" cy="100" r="'+R+'" fill="none" stroke="url(#kg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 600" transform="rotate(135 100 100)"/></svg><div class="ci"><svg><use href="#sp"/></svg></div></div>'
+   : '<div class="sw"><div class="mt">'+segs(SEG)+'</div><div class="tw"><div class="tr"><div class="fl"></div><div class="th"></div></div></div></div>';
+  e.innerHTML = '<svg class="ic"><use href="#'+ch.i+'"/></svg><div class="nm">'+ch.n+'</div>'+(ch.k==='master' ? '' : '<div class="dv" id="dv_'+ch.k+'">…</div>')+mid+'<div class="pc">0%</div><button class="bt"><svg><use href="#sm"/></svg></button>';
+  chs.appendChild(e); ch.el = e;
+  var last = 0;
+  function send(v, fin){ var n = Date.now(); if (fin || n-last>80){ last=n; put(ch.k,'Volume',v.toFixed(2)); } }
+  if (ch.k==='master'){
+    var kn = e.querySelector('.kn');
+    function ang(ev){ var r=kn.getBoundingClientRect(), a=Math.atan2(ev.clientY-r.top-r.height/2, ev.clientX-r.left-r.width/2)*180/Math.PI;
+      a=((a-135)%360+360)%360; if(a>270) a = a>315 ? 0 : 270; return a/270; }
+    kn.addEventListener('pointerdown',function(ev){ kn.setPointerCapture(ev.pointerId); busy.master=true; S.master.v=ang(ev); draw(ch); send(S.master.v); });
+    kn.addEventListener('pointermove',function(ev){ if(busy.master){ S.master.v=ang(ev); draw(ch); send(S.master.v); } });
+    kn.addEventListener('pointerup',function(ev){ send(S.master.v,true); setTimeout(function(){busy.master=false;},700); });
+  } else {
+    var tr = e.querySelector('.tr');
+    function val(ev){ var r=tr.getBoundingClientRect(); return Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height)); }
+    var tw = e.querySelector('.tw');
+    tw.addEventListener('pointerdown',function(ev){ tw.setPointerCapture(ev.pointerId); busy[ch.k]=true; S[ch.k].v=val(ev); draw(ch); send(S[ch.k].v); });
+    tw.addEventListener('pointermove',function(ev){ if(busy[ch.k]){ S[ch.k].v=val(ev); draw(ch); send(S[ch.k].v); } });
+    tw.addEventListener('pointerup',function(ev){ send(S[ch.k].v,true); setTimeout(function(){busy[ch.k]=false;},700); });
+  }
+  e.querySelector('.bt').addEventListener('click',function(){ S[ch.k].m=!S[ch.k].m; draw(ch); put(ch.k,'Mute',S[ch.k].m); });
+});
+
+var rows = document.getElementById('rows'), bars = document.getElementById('bars');
+MIX.forEach(function(k){
+  var c = by[k];
+  rows.insertAdjacentHTML('beforeend','<div class="rw" style="--c:'+c.c+'"><u></u><span>'+c.n+'</span><em id="r_'+k+'">0%</em></div>');
+  bars.insertAdjacentHTML('beforeend','<div id="b_'+k+'" style="--c:'+c.c+'">'+segs(14)+'</div>');
+});
+var PCH = [['game','Game','#3b8cff'],['chatRender','Chat','#9b5cff'],['media','Media','#ff3fd0'],['chatCapture','Mic','#ff9a1f'],['aux','Aux','#2fe07a']];
+var PRE = {}, SELCFG = {}, SEL = {}, SELN = {}, pkDev = null, pkScrolled = false, pre = document.getElementById('pre'), pk = document.getElementById('pk');
+PCH.forEach(function(c){
+  var d = document.createElement('div'); d.className = 'pr'; d.style.setProperty('--c', c[2]);
+  d.innerHTML = '<u></u><span class="pnm">' + c[1] + '</span><em id="pv_' + c[0] + '">…</em><b>›</b>';
+  d.onclick = function(){ openPk(c); };
+  pre.appendChild(d);
+});
+var toastT = 0;
+function toast(msg, ms, ok){ var t = document.getElementById('toast'); t.className = ok ? 'ok' : ''; t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none'; }, ms || 4000); }
+var BRIDGE_OK = false, BV = 0, PROF = {active:'', profiles:[]}, OV = [];
+var pkMode = 'preset';
+var RID = {game:'game', chatRender:'chat', media:'media', aux:'aux', chatCapture:'mic'};
+var DEV = [], ROUTE = {};
+function openPk(c){
+  pkMode = 'preset'; pkDev = c; pkScrolled = false; pk.style.setProperty('--c', c[2]); pk.style.display = 'flex';
+  document.getElementById('pkt').textContent = 'Préréglages · ' + c[1]; renderPk(); loadPre(c[0]);
+}
+function openDv(c){
+  pkMode = 'dev'; pkDev = c; pkScrolled = false; pk.style.setProperty('--c', c[2]); pk.style.display = 'flex';
+  document.getElementById('pkt').textContent = (c[0] === 'chatCapture' ? 'Entrée' : 'Sortie') + ' · ' + c[1]; renderPk(); loadDevs(); loadRoute();
+}
+function openProf(){
+  pkMode = 'prof'; pkDev = ['prof', 'Profils', '#37a4ff']; pk.style.setProperty('--c', '#37a4ff'); pk.style.display = 'flex';
+  document.getElementById('pkt').textContent = 'Profils Sonar'; loadProf(); renderPk();
+}
+function openSet(){
+  pkMode = 'set'; pkDev = ['set', 'Paramètres', '#37a4ff']; pk.style.setProperty('--c', '#37a4ff'); pk.style.display = 'flex';
+  document.getElementById('pkt').textContent = 'Paramètres Sonar'; loadOv(); renderPk();
+}
+function closePk(){ pk.style.display = 'none'; pkDev = null; }
+document.getElementById('pkx').onclick = closePk;
+pk.addEventListener('pointerdown', function(e){ if (e.target === pk) closePk(); });
+function pcOf(k){ return PCH.filter(function(c){ return c[0] === k; })[0]; }
+function shortDev(n){
+  var generic = /^(Headphones|Headset Microphone|Speakers|Microphone|Line|Haut-parleurs|Casque)$/i;
+  var pre = String(n).replace(/\s*\(.*$/, '').replace(/^\d+\s*-\s*/, '');
+  var m = String(n).match(/\((?:\d+-\s*)?([^()]*)\)\s*$/);
+  return ((generic.test(pre) && m && m[1]) ? m[1] : pre).replace(/\s+Wireless$/i, '');
+}
+function devList(k){
+  var flow = k === 'chatCapture' ? 'capture' : 'render';
+  return DEV.filter(function(d){ return d.dataFlow === flow; })
+            .map(function(d){ return {id:d.id, name:shortDev(d.friendlyName)}; })
+            .sort(function(x,y){ return x.name.localeCompare(y.name); });
+}
+function devName(id){
+  var d = DEV.filter(function(x){ return x.id === id; })[0];
+  return d ? shortDev(d.friendlyName) : (id ? '(appareil absent)' : '—');
+}
+function showRoute(){
+  PCH.forEach(function(c){ var e = document.getElementById('dv_' + c[0]); if (e) e.textContent = devName(ROUTE[c[0]]); });
+  var o = document.getElementById('lo_d'), i = document.getElementById('li_d');
+  if (o) o.textContent = devName(ROUTE.game); if (i) i.textContent = devName(ROUTE.chatCapture);
+}
+function loadRoute(){
+  return getJ('/classicRedirections').then(function(a){
+    ROUTE = {};
+    a.forEach(function(r){ for (var k in RID) if (RID[k] === r.id) ROUTE[k] = r.deviceId; });
+    showRoute(); if (pkMode === 'dev') renderPk();
+  }).catch(function(){});
+}
+function loadDevs(){
+  return getJ('/audioDevices').then(function(a){
+    DEV = a.filter(function(d){ return !d.isVad && d.role === 'none'; });
+    showRoute(); if (pkMode === 'dev') renderPk();
+  }).catch(function(){});
+}
+function setRoute(k, id){
+  ROUTE[k] = id; showRoute(); closePk();
+  fetch(BASE + '/classicRedirections/' + RID[k] + '/deviceId/' + encodeURIComponent(id), {method:'PUT'}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return loadRoute();
+  }).catch(function(e){
+    errT = Date.now(); adt.textContent = 'Route failed: ' + (e.message || e) + ' (PUT /classicRedirections/' + RID[k] + '/deviceId/…)'; ad.className = ''; loadRoute();
+  });
+}
+function renderPk(){
+  if (!pkDev) return;
+  if (pkMode === 'prof') return renderProf();
+  if (pkMode === 'set') return renderSet();
+  var k = pkDev[0], dev = pkMode === 'dev';
+  var l = document.getElementById('pkl'), ix = document.getElementById('pki'), list = dev ? devList(k) : PRE[k];
+  l.className = dev ? 'two' : ''; l.innerHTML = ''; ix.innerHTML = ''; ix.style.display = 'none';
+  if (!list || (dev && !DEV.length)){ l.innerHTML = '<div class="pke">Chargement…</div>'; return; }
+  if (!list.length){ l.innerHTML = '<div class="pke">' + (dev ? 'Aucun appareil trouvé.' : 'Aucun préréglage trouvé pour ce canal.') + '</div>'; return; }
+  var first = {}, active = null;
+  list.forEach(function(x){
+    var on = dev ? ROUTE[k] === x.id : SEL[k] === x.id;
+    var b = document.createElement('button'); b.className = 'pi' + (on ? ' on' : ''); b.textContent = x.name;
+    b.onclick = function(){ if (dev) setRoute(k, x.id); else selectConfig(x, k); }; l.appendChild(b);
+    var L = String(x.name).charAt(0).toUpperCase(); if (!/[A-Z]/.test(L)) L = '#';
+    if (!first[L]) first[L] = b;
+    if (on) active = b;
+  });
+  if (!dev && list.length > 24){
+    Object.keys(first).sort().forEach(function(L){
+      var kb = document.createElement('button'); kb.textContent = L;
+      kb.onclick = function(){ l.scrollTop = first[L].offsetTop; }; ix.appendChild(kb);
+    });
+    ix.style.display = 'grid';
+  }
+  if (active && !pkScrolled){ l.scrollTop = Math.max(0, active.offsetTop - 120); }
+  pkScrolled = true;
+}
+// ---- Profiles (saved in profiles.json next to sonar-bridge.ps1)
+function loadProf(){
+  return getJ('/bridge/profiles').then(function(j){ PROF = j && j.profiles ? j : {active:'', profiles:[]}; showProf(); if (pkMode === 'prof') renderPk(); }).catch(function(){});
+}
+function saveProf(){
+  return fetch(BASE + '/bridge/profiles', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(PROF)})
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); })
+    .catch(function(e){ toast('Enregistrement du profil impossible : ' + (e.message || e), 5000); });
+}
+function showProf(){
+  var n = PROF.active || '—';
+  document.getElementById('hprof_n').textContent = n; document.getElementById('lson_n').textContent = n;
+}
+function snapshot(){
+  var vol = {}, mute = {};
+  CH.forEach(function(c){ vol[c.k] = S[c.k].v; mute[c.k] = S[c.k].m; });
+  return {vol:vol, mute:mute, presets:JSON.parse(JSON.stringify(SEL)), routes:JSON.parse(JSON.stringify(ROUTE))};
+}
+function applyProfile(p){
+  CH.forEach(function(c){
+    if (p.vol && p.vol[c.k] != null){ S[c.k].v = p.vol[c.k]; put(c.k, 'Volume', Number(p.vol[c.k]).toFixed(2)); }
+    if (p.mute && p.mute[c.k] != null){ S[c.k].m = !!p.mute[c.k]; put(c.k, 'Mute', !!p.mute[c.k]); }
+    draw(c);
+  });
+  Object.keys(p.presets || {}).forEach(function(dev){
+    var id = p.presets[dev];
+    if (SEL[dev] !== id){ SEL[dev] = id; fetch(BASE + '/configs/' + id + '/select', {method:'PUT'}).catch(function(){}); }
+  });
+  Object.keys(p.routes || {}).forEach(function(dev){
+    var id = p.routes[dev];
+    if (RID[dev] && ROUTE[dev] !== id){ ROUTE[dev] = id; fetch(BASE + '/classicRedirections/' + RID[dev] + '/deviceId/' + encodeURIComponent(id), {method:'PUT'}).catch(function(){}); }
+  });
+  PROF.active = p.name; saveProf(); showProf(); showRoute();
+  setTimeout(loadSel, 900); setTimeout(loadRoute, 900);
+  toast('Profil « ' + p.name + ' » appliqué', 2500);
+}
+function addProfile(){
+  var n = PROF.profiles.length + 1, name;
+  do { name = 'Profil ' + n++; } while (PROF.profiles.some(function(x){ return x.name === name; }));
+  var p = snapshot(); p.name = name; PROF.profiles.push(p); PROF.active = name;
+  saveProf().then(function(){ showProf(); renderPk(); toast('Réglage actuel enregistré sous « ' + name + ' »', 3000, 1); });
+}
+function renderProf(){
+  var l = document.getElementById('pkl'), ix = document.getElementById('pki');
+  l.className = 'prof'; l.innerHTML = ''; ix.innerHTML = ''; ix.style.display = 'none';
+  if (!BRIDGE_OK){ l.innerHTML = '<div class="pke">Les profils demandent la dernière version du pont : ferme et relance sonar-bridge.ps1.</div>'; return; }
+  var add = document.createElement('button'); add.className = 'pi add'; add.textContent = '+ Enregistrer le réglage actuel (volumes, préréglages, appareils)';
+  add.onclick = addProfile; l.appendChild(add);
+  PROF.profiles.forEach(function(p){
+    var row = document.createElement('div'); row.className = 'prow';
+    var a = document.createElement('button'); a.className = 'pi' + (PROF.active === p.name ? ' on' : ''); a.textContent = p.name;
+    a.onclick = function(){ applyProfile(p); closePk(); };
+    var u = document.createElement('button'); u.className = 'pi sm'; u.textContent = 'Mettre à jour';
+    u.onclick = function(){ var keep = p.name, s2 = snapshot(); Object.keys(s2).forEach(function(k){ p[k] = s2[k]; }); p.name = keep; PROF.active = keep; saveProf().then(function(){ showProf(); renderPk(); toast('Profil « ' + keep + ' » mis à jour', 2500); }); };
+    var d = document.createElement('button'); d.className = 'pi sm'; d.textContent = 'Supprimer'; var armed = 0;
+    d.onclick = function(){
+      if (!armed){ armed = 1; d.textContent = 'Confirmer ?'; setTimeout(function(){ armed = 0; d.textContent = 'Supprimer'; }, 3000); return; }
+      PROF.profiles = PROF.profiles.filter(function(x){ return x !== p; }); if (PROF.active === p.name) PROF.active = '';
+      saveProf().then(function(){ showProf(); renderPk(); });
+    };
+    row.appendChild(a); row.appendChild(u); row.appendChild(d); l.appendChild(row);
+  });
+  if (!PROF.profiles.length){ var e = document.createElement('div'); e.className = 'pke'; e.textContent = 'Aucun profil enregistré. Règle tes volumes, préréglages et appareils, puis enregistre-les ici.'; l.appendChild(e); }
+}
+// ---- Settings
+var OVN = {volumeOverlay:'Affichage du volume', muteOverlay:'Affichage du mode muet', multipleVolumeMuteOverlay:'Affichage des actions multiples', deviceChange:'Affichage du changement d\'appareil'};
+function loadOv(){ return getJ('/overlays').then(function(j){ OV = j.settings || []; if (pkMode === 'set') renderPk(); }).catch(function(){}); }
+function renderSet(){
+  var l = document.getElementById('pkl'), ix = document.getElementById('pki');
+  l.className = 'set'; l.innerHTML = ''; ix.innerHTML = ''; ix.style.display = 'none';
+  function sec(t){ var d = document.createElement('div'); d.className = 'sec'; d.textContent = t; l.appendChild(d); }
+  function row(label, btnText, fn){
+    var r = document.createElement('div'); r.className = 'srow'; var sp = document.createElement('span'); sp.textContent = label; r.appendChild(sp);
+    if (btnText){ var b = document.createElement('button'); b.className = 'pi sm'; b.textContent = btnText; b.onclick = fn; r.appendChild(b); }
+    l.appendChild(r);
+  }
+  sec('Notifications à l\'écran de Sonar');
+  OV.forEach(function(o){
+    row(OVN[o.name] || o.name, o.isEnabled ? 'Activé' : 'Désactivé', function(){
+      o.isEnabled = !o.isEnabled; renderPk();
+      fetch(BASE + '/overlays/' + o.name + '/isEnabled/' + o.isEnabled, {method:'PUT'}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return loadOv(); })
+        .catch(function(e){ toast('Réglage impossible : ' + (e.message || e), 4000); loadOv(); });
+    });
+  });
+  sec('Informations');
+  row('Mode Sonar : ' + (MODE === 'stream' ? 'Streamer' : 'Classique'));
+  row('Version du pont : ' + (BRIDGE_OK ? BV : 'ancienne (à relancer)'));
+  row('Recharger l\'affichage du widget', 'Recharger', function(){ location.reload(); });
+}
+function checkBridge(){
+  return getJ('/bridge/version').then(function(j){ BRIDGE_OK = true; BV = j.version; loadProf(); })
+    .catch(function(){ BRIDGE_OK = false; toast('Pont obsolète : ferme et relance sonar-bridge.ps1 (effets de bruit et profils indisponibles)', 12000); });
+}
+function showSel(){
+  PCH.forEach(function(c){ var e = document.getElementById('pv_' + c[0]); if (e) e.textContent = SELN[c[0]] || '—'; });
+  renderPk(); showFx();
+}
+function loadPre(dev){
+  return getJ('/presets/' + dev).then(function(a){
+    PRE[dev] = a.map(function(c){ return {id:c.id, name:c.name}; })
+                .sort(function(x,y){ return String(x.name).localeCompare(String(y.name)); });
+    renderPk();
+  }).catch(function(){});
+}
+function loadSel(){
+  return getJ('/configs/selected').then(function(a){
+    SEL = {}; SELN = {}; SELCFG = {};
+    a.forEach(function(c){ SEL[c.virtualAudioDevice] = c.id; SELN[c.virtualAudioDevice] = c.name; SELCFG[c.virtualAudioDevice] = c; });
+    showSel();
+  }).catch(function(){});
+}
+// Effects toggles: stored in the active preset of each channel (PUT /configs with the full config)
+function eff(key){ return {
+  get: function(d){ return !!(d[key] && d[key].enabled); },
+  set: function(d, v){ if (d[key]) d[key].enabled = v; },
+  has: function(d){ return !!d[key]; } }; }
+var FX = [
+  {id:'sur', dev:'game', icon:'sp', label:'Son surround',
+    get:function(d){ return !!d.virtualSurroundState; }, set:function(d,v){ d.virtualSurroundState = v; }, has:function(d){ return 'virtualSurroundState' in d; }},
+  {id:'eq', dev:'game', icon:'wv', label:'Égaliseur', e:eff('parametricEQ')},
+  {id:'nc', dev:'chatCapture', icon:'mc', label:'Annulation de bruit', e:eff('noiseCancelingState')},
+  {id:'nr', dev:'chatCapture', icon:'nr', label:'Réduction de bruit', e:eff('noiseReductionState')},
+  {id:'vs', dev:'chatCapture', icon:'vs', label:'Stabilisateur de volume', e:eff('volumeStabilizerState')}
+];
+FX.forEach(function(f){
+  var m = f.e || f; f.get = m.get; f.set = m.set; f.has = m.has;
+  var d = document.createElement('div'); d.className = 'fx na'; d.id = 'fx_' + f.id;
+  d.innerHTML = '<svg><use href="#' + f.icon + '"/></svg><span>' + f.label + '<small>—</small></span>';
+  d.onclick = function(){ toggleFx(f); };
+  document.getElementById('fx').appendChild(d);
+});
+function showFx(){
+  FX.forEach(function(f){
+    var c = SELCFG[f.dev], e = document.getElementById('fx_' + f.id);
+    var ok = !!(c && c.data && f.has(c.data)), on = ok && f.get(c.data);
+    e.classList.toggle('na', !ok); e.classList.toggle('on', on);
+    e.querySelector('small').textContent = !ok ? '—' : (on ? 'Activé' : 'Désactivé');
+  });
+}
+function toggleFx(f){
+  var cur = SELCFG[f.dev]; if (!cur || !cur.data || !f.has(cur.data)) return;
+  var want = !f.get(cur.data);
+  f.set(cur.data, want); showFx();
+  getJ('/configs/selected').then(function(a){
+    var c = a.filter(function(x){ return x.virtualAudioDevice === f.dev; })[0];
+    if (!c) throw new Error('config introuvable');
+    f.set(c.data, want);
+    var k = f.id === 'nr' ? 'noiseReductionState' : f.id === 'nc' ? 'noiseCancelingState' : '';
+    if (want && k && c.data[k] && !(c.data[k].value > 0)) c.data[k].value = 0.5;  // strength 0 = no audible effect
+    return fetch(BASE + '/configs', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(c)}).then(function(r){
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return fetch(BASE + '/configs/' + c.id + '/select', {method:'PUT'});  // re-select so the audio engine reloads it
+    });
+  }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return loadSel(); })
+  .catch(function(e){
+    errT = Date.now(); adt.textContent = 'Toggle failed: ' + (e.message || e) + ' (PUT /configs, restart sonar-bridge.ps1?)'; ad.className = ''; loadSel();
+    toast(String(e.message || e).indexOf('415') >= 0 ? 'Pont obsolète : ferme et relance sonar-bridge.ps1 pour activer cette option' : 'Option non appliquée (' + (e.message || e) + ')', 6000);
+  });
+}
+function selectConfig(x, dev){
+  SEL[dev] = x.id; SELN[dev] = x.name; showSel();
+  fetch(BASE + '/configs/' + x.id + '/select', {method:'PUT'}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return loadSel();
+  }).catch(function(e){
+    errT = Date.now(); adt.textContent = 'Select failed: ' + (e.message || e) + ' (PUT /configs/{id}/select)'; ad.className = ''; loadSel();
+  });
+}
+
+function lit(el,n){ var s=el.querySelectorAll('s'); for(var i=0;i<s.length;i++) s[i].classList.toggle('on', i<n); }
+function draw(ch){
+  var s=S[ch.k], p=Math.round(s.v*100), e=ch.el;
+  e.querySelector('.pc').textContent=p+'%';
+  e.classList.toggle('mu',s.m);
+  e.querySelector('.bt use').setAttribute('href', s.m?'#sm':'#sm');
+  if(ch.k==='master'){ e.querySelector('.kv').setAttribute('stroke-dasharray',(SW*s.v)+' 600'); }
+  else {
+    e.querySelector('.fl').style.height=p+'%'; e.querySelector('.th').style.bottom=p+'%';
+    lit(e.querySelector('.mt'), Math.round(s.v*SEG));
+    document.getElementById('r_'+ch.k).textContent=p+'%';
+    lit(document.getElementById('b_'+ch.k), Math.round(s.v*14));
+  }
+}
+var MODE = 'classic', errT = 0;
+function put(k,what,val){
+  if(!BASE) return;
+  var isS = MODE === 'stream';
+  if (isS && what === 'Mute') what = 'isMuted';
+  var url = '/volumeSettings/' + (isS ? 'streamer/streaming/' : 'classic/') + k + '/' + what + '/' + val;
+  fetch(BASE + url, {method:'PUT'}).then(function(r){
+    if(!r.ok){ errT = Date.now(); adt.textContent = 'Write failed: HTTP ' + r.status + ' ' + url; ad.className = ''; }
+  }).catch(function(){ errT = Date.now(); adt.textContent = 'Write failed (bridge unreachable)'; ad.className = ''; });
+}
+
+var ad=document.getElementById('ad'), adt=document.getElementById('adt');
+function fail(msg){ adt.textContent=msg; ad.className=''; }
+function pick(j, k){
+  if (MODE === 'stream'){
+    var a = k==='master' ? (j.masters && j.masters.stream) : (j.devices && j.devices[k] && j.devices[k].stream);
+    return a && (a.streaming || a);
+  }
+  return k==='master' ? (j.masters && j.masters.classic) : (j.devices && j.devices[k] && j.devices[k].classic);
+}
+function getJ(path){ return fetch(BASE+path).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
+function poll(){
+  getJ('/mode').then(function(m){ MODE = (String(m).indexOf('stream') >= 0) ? 'stream' : 'classic'; }, function(){})
+  .then(function(){ return getJ(MODE === 'stream' ? '/volumeSettings/streamer' : '/volumeSettings/classic'); })
+  .then(function(j){
+    CH.forEach(function(ch){
+      if(busy[ch.k]) return;
+      var d = pick(j, ch.k);
+      if(!d || typeof d.volume !== 'number') return;
+      S[ch.k].v = d.volume; S[ch.k].m = !!(d.isMuted || d.muted); draw(ch);
+    });
+    if (Date.now() - errT > 6000){ adt.textContent = 'Sonar connecté (' + MODE + ')'; ad.className = 'ok'; }
+  }).catch(function(e){ var m=String(e.message||e); fail(m==='HTTP 502' ? 'Pont OK, Sonar injoignable (GG lancé ?)' : m.indexOf('HTTP')===0 ? 'Erreur '+m+' côté Sonar' : 'Pont injoignable : lance sonar-bridge.ps1'); });
+}
+function clock(){ var d=new Date(), p=function(n){return ('0'+n).slice(-2);};
+  document.getElementById('tm').textContent=p(d.getHours())+':'+p(d.getMinutes());
+  document.getElementById('dt').textContent=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+CH.forEach(draw); clock(); setInterval(clock,10000); poll(); setInterval(poll,1000);
+PCH.forEach(function(c){ var e = document.getElementById('dv_' + c[0]); if (e) e.onclick = function(){ openDv(c); }; });
+document.getElementById('lo').onclick = function(){ openDv(pcOf('game')); };
+document.getElementById('li').onclick = function(){ openDv(pcOf('chatCapture')); };
+document.getElementById('hprof').onclick = openProf;
+document.getElementById('lson').onclick = openProf;
+document.getElementById('lset').onclick = openSet;
+checkBridge();
+loadDevs().then(loadRoute); setInterval(loadRoute,4000);
+loadSel(); setInterval(loadSel,3000);
+</script>
+</body>
+</html>

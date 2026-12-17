@@ -9,32 +9,42 @@ class Setting:
         self.infos = infos
         image = Image.open(get_resource_path("assets\\icons\\appIcon.ico"))
         menu = Menu(
-            MenuItem('Choose the event to send.',Menu(
-                MenuItem('All monitoring info', self.set_current_event("ALL_MONITOR_INFO"), checked=self.get_current_event("ALL_MONITOR_INFO"), radio=True),
-                MenuItem('Hour and monitoring info', self.set_current_event("HOUR_TEMP_INFO"), checked=self.get_current_event("HOUR_TEMP_INFO"), radio=True)
-            )),
-            MenuItem('Refresh rate',Menu(
-                MenuItem('1s', self.set_refresh_rate(1), checked=self.get_refresh_rate(1), radio=True),
-                MenuItem('2s', self.set_refresh_rate(2), checked=self.get_refresh_rate(2), radio=True),
-                MenuItem('3s', self.set_refresh_rate(3), checked=self.get_refresh_rate(3), radio=True),
-                MenuItem('5s', self.set_refresh_rate(5), checked=self.get_refresh_rate(5), radio=True),
-                MenuItem('10s', self.set_refresh_rate(10), checked=self.get_refresh_rate(10), radio=True)
-            )),
-            MenuItem('The time to display infos',Menu(
-                MenuItem('3s', self.set_display_info_time(3), checked=self.get_display_info_time(3), radio=True),
-                MenuItem('15s', self.set_display_info_time(15), checked=self.get_display_info_time(15), radio=True),
-                MenuItem('30s', self.set_display_info_time(30), checked=self.get_display_info_time(30), radio=True),
-                MenuItem('45s', self.set_display_info_time(45), checked=self.get_display_info_time(45), radio=True),
-                MenuItem('60s', self.set_display_info_time(60), checked=self.get_display_info_time(60), radio=True),
-            )),
-            MenuItem('The time to display volume',Menu(
-                MenuItem('1s', self.set_display_vol_time(1), checked=self.get_display_vol_time(1), radio=True),
-                MenuItem('3s', self.set_display_vol_time(3), checked=self.get_display_vol_time(3), radio=True),
-                MenuItem('5s', self.set_display_vol_time(5), checked=self.get_display_vol_time(5), radio=True),
-                MenuItem('10s', self.set_display_vol_time(10), checked=self.get_display_vol_time(10), radio=True),
-                MenuItem('15s', self.set_display_vol_time(15), checked=self.get_display_vol_time(15), radio=True),
-                MenuItem('never', self.set_display_vol_time(0), checked=self.get_display_vol_time(0), radio=True),
+            MenuItem('Headset screen', Menu(
+                MenuItem('Enabled', self.set_headset_enabled(True), checked=self.get_headset_enabled(True), radio=True),
+                MenuItem('Disabled', self.set_headset_enabled(False), checked=self.get_headset_enabled(False), radio=True),
+                Menu.SEPARATOR,
+                MenuItem('Choose the event to send.',Menu(
+                    MenuItem('All monitoring info', self.set_current_event("ALL_MONITOR_INFO"), checked=self.get_current_event("ALL_MONITOR_INFO"), radio=True),
+                    MenuItem('Hour and monitoring info', self.set_current_event("HOUR_TEMP_INFO"), checked=self.get_current_event("HOUR_TEMP_INFO"), radio=True)
+                )),
+                MenuItem('Refresh rate',Menu(
+                    MenuItem('1s', self.set_refresh_rate(1), checked=self.get_refresh_rate(1), radio=True),
+                    MenuItem('2s', self.set_refresh_rate(2), checked=self.get_refresh_rate(2), radio=True),
+                    MenuItem('3s', self.set_refresh_rate(3), checked=self.get_refresh_rate(3), radio=True),
+                    MenuItem('5s', self.set_refresh_rate(5), checked=self.get_refresh_rate(5), radio=True),
+                    MenuItem('10s', self.set_refresh_rate(10), checked=self.get_refresh_rate(10), radio=True)
+                )),
+                MenuItem('The time to display infos',Menu(
+                    MenuItem('3s', self.set_display_info_time(3), checked=self.get_display_info_time(3), radio=True),
+                    MenuItem('15s', self.set_display_info_time(15), checked=self.get_display_info_time(15), radio=True),
+                    MenuItem('30s', self.set_display_info_time(30), checked=self.get_display_info_time(30), radio=True),
+                    MenuItem('45s', self.set_display_info_time(45), checked=self.get_display_info_time(45), radio=True),
+                    MenuItem('60s', self.set_display_info_time(60), checked=self.get_display_info_time(60), radio=True),
+                )),
+                MenuItem('The time to display volume',Menu(
+                    MenuItem('1s', self.set_display_vol_time(1), checked=self.get_display_vol_time(1), radio=True),
+                    MenuItem('3s', self.set_display_vol_time(3), checked=self.get_display_vol_time(3), radio=True),
+                    MenuItem('5s', self.set_display_vol_time(5), checked=self.get_display_vol_time(5), radio=True),
+                    MenuItem('10s', self.set_display_vol_time(10), checked=self.get_display_vol_time(10), radio=True),
+                    MenuItem('15s', self.set_display_vol_time(15), checked=self.get_display_vol_time(15), radio=True),
+                    MenuItem('never', self.set_display_vol_time(0), checked=self.get_display_vol_time(0), radio=True),
 
+                )),
+            )),
+            MenuItem('Sonar screen', Menu(
+                MenuItem('Disabled', self.set_sonar_screen("off"), checked=self.get_sonar_screen("off"), radio=True),
+                MenuItem('Xeneon', self.set_sonar_screen("xeneon"), checked=self.get_sonar_screen("xeneon"), radio=True),
+                MenuItem('PhoneBox', self.set_sonar_screen("phonebox"), checked=self.get_sonar_screen("phonebox"), radio=True)
             )),
             MenuItem('Launch app at startup',Menu(
                 MenuItem('Yes', self.set_task_activation("Yes"), checked=self.get_task_activation("Yes"), radio=True),
@@ -47,6 +57,28 @@ class Setting:
 
     def quit_action(self, icon, item):
         self.icon.stop()
+
+    def set_headset_enabled(self, value):
+        def inner(icon, item):
+                self.infos["headset_enabled"] = value
+                return self.infos["headset_enabled"]
+        return inner
+
+    def get_headset_enabled(self, value):
+        def inner(item):
+                return self.infos["headset_enabled"] == value
+        return inner
+
+    def set_sonar_screen(self, value):
+        def inner(icon, item):
+                self.infos["sonar_screen"] = value
+                return self.infos["sonar_screen"]
+        return inner
+
+    def get_sonar_screen(self, value):
+        def inner(item):
+                return self.infos["sonar_screen"] == value
+        return inner
 
     def set_current_event(self, value):
         def inner(icon, item):
