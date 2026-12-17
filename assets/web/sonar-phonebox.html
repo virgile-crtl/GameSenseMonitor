@@ -5,86 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sonar</title>
 <style>
-:root { --text: #f5f5f7; --muted: rgba(245, 245, 247, .6); --danger: #ff453a;
-  --glass: rgba(255, 255, 255, .08); --glass-strong: rgba(255, 255, 255, .14); --edge: rgba(255, 255, 255, .18);
-  --page-radius: 28px; --ease: cubic-bezier(.25, .1, .25, 1); }
+:root { --bg: #0a0b0e; --card: #111317; --field: #15171c; --line: #23262d; --text: #e8eaef; --muted: #8b909c;
+  --red: #ff4d4d; --ok: #3ddc84; --page-radius: 28px;
+  --mono: "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", monospace; }
 * { box-sizing: border-box; margin: 0; }
 /* PhoneBox's WebView paints white behind the page: fill the rounded corners with PhoneBox's background */
 html { height: 100%; background: #06080b; }
-body { height: 100%; display: flex; flex-direction: column; overflow: hidden; border-radius: var(--page-radius);
-  color: var(--text); user-select: none; -webkit-user-select: none;
-  font: 400 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  background:
-    radial-gradient(40vw 40vw at 10% 15%, rgba(20, 209, 164, .35), transparent 70%),
-    radial-gradient(40vw 40vw at 38% 90%, rgba(47, 168, 255, .35), transparent 70%),
-    radial-gradient(40vw 40vw at 65% 10%, rgba(255, 61, 154, .3), transparent 70%),
-    radial-gradient(40vw 40vw at 92% 85%, rgba(155, 92, 255, .35), transparent 70%),
-    #07080d; }
-button { font-family: inherit; }
-#banner { display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
-  padding: 10px 24px; border-radius: 980px; border: 1px solid rgba(255, 69, 58, .5);
-  background: rgba(255, 69, 58, .35); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-  font-weight: 600; box-shadow: 0 8px 32px rgba(0, 0, 0, .35); }
-#banner.show { display: block; }
-#mixer { flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px; }
-.channel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 12px;
-  border-radius: 28px; border: 1px solid var(--edge);
-  background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03));
-  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 12px 40px rgba(0, 0, 0, .35); }
-.channel h2 { color: var(--c); text-align: center; font-weight: 600; font-size: clamp(18px, 4vh, 26px); line-height: 1.2;
-  letter-spacing: .04em; text-transform: uppercase; text-shadow: 0 0 18px var(--c); }
-.select { position: relative; min-height: 48px; width: 100%; padding: 0 36px 0 16px; border-radius: 980px;
-  border: 1px solid var(--edge); background: var(--glass); color: var(--text); font-weight: 500; font-size: 16px;
-  text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); transition: background .2s var(--ease); }
-.select::after { content: "▾"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); }
-.select:active { background: var(--glass-strong); }
-.select.empty { border-color: rgba(255, 69, 58, .6); background: rgba(255, 69, 58, .3); }
-.slider { flex: 1; position: relative; width: 72px; align-self: center; overflow: hidden; touch-action: none;
-  border-radius: 28px; border: 1px solid var(--edge); background: rgba(255, 255, 255, .06);
-  box-shadow: inset 0 2px 12px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .2); }
-.fill { position: absolute; left: 0; right: 0; bottom: 0;
-  background: linear-gradient(to top, var(--c), color-mix(in srgb, var(--c) 55%, white));
-  box-shadow: 0 0 24px var(--c), inset 0 1px 0 rgba(255, 255, 255, .5); }
-.percent { text-align: center; font-weight: 600; font-size: 22px; font-variant-numeric: tabular-nums; }
-.mute { width: 56px; height: 56px; align-self: center; display: grid; place-items: center; padding: 0;
-  border-radius: 50%; border: 1px solid var(--edge); background: var(--glass); color: var(--text);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25); transition: background .2s var(--ease); }
-.mute svg { width: 26px; height: 26px; fill: currentColor; }
-.mute.on { background: rgba(255, 69, 58, .45); border-color: rgba(255, 69, 58, .6); }
+body { height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 20px; overflow: hidden;
+  border-radius: var(--page-radius); border: 1px solid #1d2026; background: var(--bg); color: var(--text);
+  font: 500 16px/1.3 "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+button { font-family: inherit; cursor: pointer; }
+header { display: flex; align-items: center; gap: 16px; }
+header h1 { font: 700 20px var(--mono); letter-spacing: .3em; }
+.status { display: flex; align-items: center; gap: 8px; color: var(--ok); font-size: 14px; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.status.error { color: var(--red); }
+#mixer { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.channel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px;
+  border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+.channel h2 { color: var(--c); font: 800 18px/1.2 inherit; letter-spacing: .06em; text-transform: uppercase;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--c) 50%, transparent); }
+.select { position: relative; display: flex; align-items: center; gap: 8px; min-height: 48px; width: 100%; padding: 0 14px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: 15px; text-align: left; }
+.select .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.preset .label::after { content: " ▾"; color: var(--muted); }
+.output { padding-right: 32px; color: var(--muted); font-size: 14px; }
+.output::after { content: "▾"; position: absolute; right: 14px; }
+.output svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
+.select.empty { border-color: var(--red); color: var(--red); }
+.slider { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 48px 1fr; padding: 12px 0; touch-action: none; }
+.scale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-right: 10px;
+  margin: -6px 0; color: var(--muted); font: 11px var(--mono); }
+.track { position: relative; }
+.track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; margin-left: -6px;
+  border-radius: 6px; background: #1b1e24; }
+.fill { position: absolute; left: 50%; bottom: 0; width: 12px; margin-left: -6px; border-radius: 6px;
+  background: var(--c); box-shadow: 0 0 16px var(--c), 0 0 4px var(--c); }
+.thumb { position: absolute; left: 50%; width: 44px; height: 24px; margin-left: -22px; transform: translateY(50%);
+  border-radius: 6px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--card));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--c) 40%, transparent); }
+.thumb::after { content: ""; position: absolute; left: 50%; top: 50%; width: 20px; height: 2px; margin: -1px 0 0 -10px;
+  border-radius: 1px; background: var(--c); }
+.channel.muted .fill { opacity: .3; }
+.value { text-align: center; color: var(--c); }
+.value b { font: 700 30px var(--mono); text-shadow: 0 0 12px color-mix(in srgb, var(--c) 50%, transparent); }
+.value small { margin-left: 4px; color: var(--muted); font: 12px var(--mono); }
+.mute { min-height: 48px; width: 100%; border-radius: 8px; border: 1.5px solid var(--c); background: transparent;
+  color: var(--text); font: 700 14px var(--mono); letter-spacing: .15em; }
+.mute.on { background: var(--c); color: var(--bg); }
 #menu { display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center;
-  border-radius: var(--page-radius); background: rgba(0, 0, 0, .35); }
+  border-radius: var(--page-radius); background: rgba(0, 0, 0, .6); }
 #menu.show { display: flex; }
-#menu-box { width: min(90vw, 480px); max-height: 85vh; overflow-y: auto; padding: 16px; border-radius: 28px;
-  border: 1px solid var(--edge); background: rgba(30, 32, 40, .55);
-  backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 24px 64px rgba(0, 0, 0, .5); }
-#menu-box h3 { padding: 4px 8px 8px; color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+#menu-box { width: min(90vw, 480px); max-height: 85vh; overflow-y: auto; padding: 16px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--card); box-shadow: 0 24px 64px rgba(0, 0, 0, .6); }
+#menu-box h3 { padding: 4px 4px 8px; color: var(--muted); font: 700 12px var(--mono); letter-spacing: .15em; text-transform: uppercase; }
 .option { position: relative; display: block; width: 100%; min-height: 52px; margin-top: 8px; padding: 0 44px 0 16px;
-  border-radius: 16px; border: 1px solid transparent; background: var(--glass); color: var(--text);
-  font-weight: 500; font-size: 17px; text-align: left; }
-.option.active { border-color: color-mix(in srgb, var(--c) 60%, transparent);
-  background: color-mix(in srgb, var(--c) 25%, transparent); }
-.option.active::after { content: "✓"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--c); }
+  border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: 16px; text-align: left; }
+.option.active { border-color: var(--c); color: var(--c); }
+.option.active::after { content: "✓"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
 </style>
 </head>
 <body>
-<div id="banner">Sonar injoignable : SteelSeries GG est-il lancé ?</div>
+<header><h1>SONAR</h1><span id="status" class="status"><i></i><span id="status-text">Connecté</span></span></header>
 <main id="mixer"></main>
 <div id="menu"><div id="menu-box"><h3 id="menu-title"></h3><div id="menu-options"></div></div></div>
 <script>
 const CHANNELS = [
-  { key: "game", route: "game", label: "Game", color: "#14d1a4" },
-  { key: "chatRender", route: "chat", label: "Chat", color: "#2fa8ff" },
-  { key: "media", route: "media", label: "Média", color: "#ff3d9a" },
-  { key: "aux", route: "aux", label: "Aux", color: "#9b5cff" },
+  { key: "game", route: "game", label: "Game", color: "#3ddc84" },
+  { key: "chatRender", route: "chat", label: "Chat", color: "#4da3ff" },
+  { key: "media", route: "media", label: "Média", color: "#ff4d6d" },
+  { key: "aux", route: "aux", label: "Aux", color: "#a78bfa" },
 ];
 const SEND_INTERVAL_MS = 100;
-const ICON_SOUND = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const ICON_MUTED = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path d="M16 9l5 6m0-6l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-const banner = document.getElementById("banner");
+const ACTION_ERROR_MS = 3000;
+const ICON_HEADPHONES = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>';
 const menu = document.getElementById("menu");
+const failing = new Set();
+let actionErrorUntil = 0;
 
 async function api(method, path) {
   const response = await fetch(path, { method });
@@ -92,26 +89,42 @@ async function api(method, path) {
   return method === "GET" ? response.json() : null;
 }
 
-function setBanner(visible) {
-  banner.classList.toggle("show", visible);
+function renderStatus() {
+  const actionFailed = Date.now() < actionErrorUntil;
+  const text = failing.size ? "Sonar injoignable" : actionFailed ? "Échec de l'envoi" : "Connecté";
+  document.getElementById("status").classList.toggle("error", failing.size > 0 || actionFailed);
+  document.getElementById("status-text").textContent = text;
+}
+
+function reportActionError() {
+  actionErrorUntil = Date.now() + ACTION_ERROR_MS;
+  renderStatus();
+  setTimeout(renderStatus, ACTION_ERROR_MS);
 }
 
 function buildChannel(channel) {
   const el = document.createElement("section");
   el.className = "channel";
   el.style.setProperty("--c", channel.color);
-  el.innerHTML = `<h2></h2><button class="select preset"></button><button class="select output"></button>
-    <div class="slider"><div class="fill"></div></div>
-    <div class="percent"></div><button class="mute"></button>`;
+  el.innerHTML = `<h2></h2>
+    <button class="select preset"><span class="label"></span></button>
+    <button class="select output">${ICON_HEADPHONES}<span class="label"></span></button>
+    <div class="slider">
+      <div class="scale"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+      <div class="track"><div class="fill"></div><div class="thumb"></div></div>
+    </div>
+    <div class="value"><b></b><small>%</small></div>
+    <button class="mute">MUTE</button>`;
   el.querySelector("h2").textContent = channel.label;
   channel.el = el;
   channel.volume = 0;
   channel.muted = false;
   channel.dragging = false;
+  channel.lastChange = 0;
   el.querySelector(".preset").onclick = () => openPresetMenu(channel);
   el.querySelector(".output").onclick = () => openOutputMenu(channel);
   el.querySelector(".mute").onclick = () => toggleMute(channel);
-  bindSlider(channel, el.querySelector(".slider"));
+  bindSlider(channel, el.querySelector(".slider"), el.querySelector(".track"));
   document.getElementById("mixer").appendChild(el);
   renderVolume(channel);
 }
@@ -119,10 +132,10 @@ function buildChannel(channel) {
 function renderVolume(channel) {
   const percent = Math.round(channel.volume * 100);
   channel.el.querySelector(".fill").style.height = percent + "%";
-  channel.el.querySelector(".percent").textContent = percent + " %";
-  const mute = channel.el.querySelector(".mute");
-  mute.classList.toggle("on", channel.muted);
-  mute.innerHTML = channel.muted ? ICON_MUTED : ICON_SOUND;  // fixed icons, never data from Sonar
+  channel.el.querySelector(".thumb").style.bottom = percent + "%";
+  channel.el.querySelector(".value b").textContent = percent;
+  channel.el.classList.toggle("muted", channel.muted);
+  channel.el.querySelector(".mute").classList.toggle("on", channel.muted);
 }
 
 function sendVolume(channel) {
@@ -130,18 +143,19 @@ function sendVolume(channel) {
   if (channel.sending) { channel.pendingSend = true; return; }
   channel.sending = true;
   api("PUT", `/volumeSettings/classic/${channel.key}/Volume/${channel.volume.toFixed(2)}`)
-    .catch(() => setBanner(true))
+    .catch(reportActionError)
     .finally(() => {
       channel.sending = false;
       if (channel.pendingSend) { channel.pendingSend = false; sendVolume(channel); }
     });
 }
 
-function bindSlider(channel, slider) {
+function bindSlider(channel, slider, track) {
   let lastSent = 0;
   const update = (event) => {
-    const rect = slider.getBoundingClientRect();
+    const rect = track.getBoundingClientRect();
     channel.volume = Math.min(1, Math.max(0, 1 - (event.clientY - rect.top) / rect.height));
+    channel.lastChange = Date.now();
     renderVolume(channel);
     if (Date.now() - lastSent >= SEND_INTERVAL_MS) {
       lastSent = Date.now();
@@ -162,15 +176,18 @@ function bindSlider(channel, slider) {
 
 function toggleMute(channel) {
   channel.muted = !channel.muted;
+  channel.lastChange = Date.now();
   renderVolume(channel);
-  api("PUT", `/volumeSettings/classic/${channel.key}/Mute/${channel.muted}`).catch(() => setBanner(true));
+  api("PUT", `/volumeSettings/classic/${channel.key}/Mute/${channel.muted}`).catch(reportActionError);
 }
 
 async function refreshVolumes() {
+  const requestedAt = Date.now();
   const data = await api("GET", "/volumeSettings/classic");
   for (const channel of CHANNELS) {
+    // A reply asked before the user's last gesture would put the slider back to an old value
+    if (channel.dragging || channel.sending || channel.lastChange > requestedAt) continue;
     const settings = data.devices[channel.key].classic;
-    if (channel.dragging || channel.sending) continue;
     channel.volume = settings.volume;
     channel.muted = settings.muted;
     renderVolume(channel);
@@ -182,7 +199,7 @@ async function refreshPresets() {
   for (const channel of CHANNELS) {
     const config = selected.find((c) => c.virtualAudioDevice === channel.key);
     channel.presetId = config ? config.id : null;
-    channel.el.querySelector(".preset").textContent = config ? config.name : "—";
+    channel.el.querySelector(".preset .label").textContent = config ? config.name : "—";
   }
 }
 
@@ -198,7 +215,7 @@ async function refreshOutputs() {
     const device = redirection && devices.find((d) => d.id === redirection.deviceId);
     channel.deviceId = device ? device.id : null;
     const button = channel.el.querySelector(".output");
-    button.textContent = device ? device.friendlyName : "Sélectionner un périphérique";
+    button.querySelector(".label").textContent = device ? device.friendlyName : "Sélectionner un périphérique";
     button.classList.toggle("empty", !device);
   }
 }
@@ -214,7 +231,7 @@ function openMenu(channel, title, options, activeId, choose) {
     button.textContent = option.name;
     button.onclick = () => {
       menu.classList.remove("show");
-      choose(option.id).catch(() => setBanner(true));
+      choose(option.id).catch(reportActionError);
     };
     list.appendChild(button);
   }
@@ -230,7 +247,7 @@ async function openPresetMenu(channel) {
       await refreshPresets();
     });
   } catch {
-    setBanner(true);
+    reportActionError();
   }
 }
 
@@ -243,14 +260,23 @@ async function openOutputMenu(channel) {
       await refreshOutputs();
     });
   } catch {
-    setBanner(true);
+    reportActionError();
   }
 }
 
+// Waits for each answer before scheduling the next one, so requests never pile up when Sonar is slow
 function every(intervalMs, refresh) {
-  const run = () => refresh().then(() => setBanner(false), () => setBanner(true));
+  const run = async () => {
+    try {
+      await refresh();
+      failing.delete(refresh);
+    } catch {
+      failing.add(refresh);
+    }
+    renderStatus();
+    setTimeout(run, intervalMs);
+  };
   run();
-  setInterval(run, intervalMs);
 }
 
 menu.onclick = (event) => { if (event.target === menu) menu.classList.remove("show"); };
