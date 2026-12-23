@@ -30,7 +30,7 @@ GameSenseMonitor can serve a touch page to control SteelSeries Sonar (volumes, m
 Choose the target in the tray menu: **Sonar screen → Xeneon / PhoneBox**.
 
 - **Corsair Xeneon Edge**: display `http://127.0.0.1:8767/` in a Xeneon Edge widget. The page is only reachable from this PC.
-- **PhoneBox**: add a web page widget with the URL `http://<PC IP>:8767/`. The page is then reachable from the network: open the port for your tablet only (administrator PowerShell):
+- **PhoneBox**: add a web page widget with the URL `http://<PC IP>:8767/`, then set its **Widget appearance** to **Content only** so the rounded corners stay transparent. The page is then reachable from the network: open the port for your tablet only (administrator PowerShell):
 
   ```powershell
   New-NetFirewallRule -DisplayName "GameSenseMonitor Sonar" -Direction Inbound -Protocol TCP -LocalPort 8767 -RemoteAddress <tablet IP> -Action Allow

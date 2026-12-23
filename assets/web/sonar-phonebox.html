@@ -6,12 +6,13 @@
 <title>Sonar</title>
 <style>
 :root { --bg: #0a0b0e; --card: #111317; --field: #15171c; --line: #23262d; --text: #e8eaef; --muted: #8b909c;
+  color-scheme: dark;
   --red: #ff4d4d; --ok: #3ddc84; --page-radius: 28px;
   --mono: "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", monospace; }
 * { box-sizing: border-box; margin: 0; }
-/* PhoneBox's WebView paints white behind the page: fill the rounded corners with
-   a colour matched by eye to PhoneBox's widget surface on the tablet */
-html { height: 100%; background: #0d0f12; }
+/* A background image on html stops the body background from spreading to the whole canvas,
+   so the rounded corners of the page stay transparent */
+html { height: 100%; background: linear-gradient(transparent, transparent); }
 body { height: 100%; display: flex; flex-direction: column; gap: 16px; padding: 20px; overflow: hidden;
   border-radius: var(--page-radius); border: 1px solid #1d2026; background: var(--bg); color: var(--text);
   font: 500 16px/1.3 "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
