@@ -1,5 +1,8 @@
 import json, os, sys, time
 
+# Kept out of the installer so that updates don't reset the user's settings
+USER_CONFIG = "assets\\config\\userConfig.json"
+
 def get_resource_path(relative_path):
     base_path = os.path.dirname(os.path.abspath(__file__))
     if "__compiled__" not in globals():
@@ -9,11 +12,8 @@ def get_resource_path(relative_path):
 
 def saved_config(popUp, config):
     try:
-        config_file =open(get_resource_path("assets\\config\\appConfig.json"), 'r+')
-        config_file.seek(0)
-        json.dump(config, config_file, indent=4)
-        config_file.truncate()
-        config_file.close()
+        with open(get_resource_path(USER_CONFIG), 'w') as config_file:
+            json.dump({"app_config_values": config["app_config_values"]}, config_file, indent=4)
     except Exception as e:
         print(f"Error while saving the config file.\n{e}")
         popUp.error("Error while saving the config file.\n"+
@@ -36,6 +36,10 @@ def load_config_files():
         config_file =open(get_resource_path("assets\\config\\appConfig.json"), 'r+')
         infos = (json.load(config_file))
         config_file.close()
+        user_config_path = get_resource_path(USER_CONFIG)
+        if os.path.exists(user_config_path):
+            with open(user_config_path) as user_config:
+                infos["app_config_values"].update(json.load(user_config)["app_config_values"])
         event_to_bind = infos.get("event_to_bind", [])
         event_to_register = infos.get("event_to_register", [])
         if not event_to_bind or event_to_bind == []:

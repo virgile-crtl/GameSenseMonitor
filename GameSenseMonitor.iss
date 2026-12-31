@@ -32,6 +32,8 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
+; Versions without userConfig.json stored the settings in appConfig.json: save them before it is overwritten
+Source: "{app}\assets\config\appConfig.json"; DestDir: "{app}\assets\config"; DestName: "userConfig.json"; Flags: external skipifsourcedoesntexist onlyifdoesntexist
 Source: "{#SourcePath}\main.dist\*"; DestDir: "{app}\"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
@@ -40,6 +42,8 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: de
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent runascurrentuser shellexec
+; Update from the tray menu: silent install, restart the app
+Filename: "{app}\{#MyAppExeName}"; Flags: nowait skipifnotsilent runascurrentuser shellexec
 
 [UninstallRun]
 ; Removes the game from SteelSeries Engine; silently ignored if Engine isn't running

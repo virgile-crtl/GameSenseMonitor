@@ -1,14 +1,24 @@
 from pystray import MenuItem, Menu, Icon
 from PIL import Image
 from utils import get_resource_path
-import subprocess
+from popUp import Popup
+from updater import get_available_update, download_installer
+import subprocess, threading, time
+
+UPDATE_CHECK_INTERVAL = 6 * 60 * 60
 
 class Setting:
 
-    def __init__(self, infos):
+    def __init__(self, infos, update):
         self.infos = infos
+        self.update = update
+        self.available_update = None
+        self.downloading = False
         image = Image.open(get_resource_path("assets\\icons\\appIcon.ico"))
         menu = Menu(
+            MenuItem(self.get_update_label, self.install_update,
+                visible=lambda item: self.available_update is not None,
+                enabled=lambda item: not self.downloading),
             MenuItem('Headset screen', Menu(
                 MenuItem('Enabled', self.set_headset_enabled(True), checked=self.get_headset_enabled(True), radio=True),
                 MenuItem('Disabled', self.set_headset_enabled(False), checked=self.get_headset_enabled(False), radio=True),
@@ -53,10 +63,37 @@ class Setting:
             MenuItem('Quit', self.quit_action)
         )
         self.icon = Icon("appIcon", image, menu=menu, title="GameSenseMonitor")
+        threading.Thread(target=self.watch_updates, daemon=True).start()
         self.icon.run()
 
     def quit_action(self, icon, item):
         self.icon.stop()
+
+    def get_update_label(self, item):
+        if self.downloading:
+            return "Downloading update..."
+        return f"Update available ({self.available_update})"
+
+    def watch_updates(self):
+        while self.available_update is None:
+            self.available_update = get_available_update()
+            if self.available_update is None:
+                time.sleep(UPDATE_CHECK_INTERVAL)
+        self.icon.update_menu()
+
+    def install_update(self, icon, item):
+        self.downloading = True
+        # In a thread so that the tray menu stays responsive
+        threading.Thread(target=self.download_update, daemon=True).start()
+
+    def download_update(self):
+        try:
+            self.update["installer"] = download_installer()
+            self.icon.stop()
+        except OSError as e:
+            self.downloading = False
+            self.icon.update_menu()
+            Popup().error("Error while downloading the update.", f"{e}")
 
     def set_headset_enabled(self, value):
         def inner(icon, item):

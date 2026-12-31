@@ -27,16 +27,18 @@ h1 { font: 700 12px var(--mono); letter-spacing: .15em; }
 #preset-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #preset::after { content: "▾"; color: var(--muted); }
 #mixer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
-.channel { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 6px; padding-left: 10px;
+.channel { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 4px 6px 4px 10px;
   border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
 .level { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
 .title { display: flex; justify-content: space-between; align-items: baseline; }
 .title h2 { color: var(--c); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
-.title b { font: 700 16px var(--mono); }
+.title b { font: 700 16px/1 var(--mono); }
 .title small { margin-left: 1px; color: var(--muted); font: 10px var(--mono); }
-/* Only the bar and the thumb react to touch: a swipe started elsewhere still changes the PhoneBox page */
-.track { position: relative; height: 24px; touch-action: none; pointer-events: none; }
-.track::before, .thumb { pointer-events: auto; }
+.scale { position: relative; height: 11px; color: var(--muted); font: 10px/11px var(--mono); pointer-events: none; }
+.scale span { position: absolute; left: calc(var(--thumb) / 2 + var(--mark) * (100% - var(--thumb))); transform: translateX(-50%); }
+/* Only the bar, the thumb and the numbers react to touch: a swipe started elsewhere still changes the PhoneBox page */
+.track { position: relative; height: 20px; touch-action: none; pointer-events: none; }
+.track::before, .thumb, .scale span { pointer-events: auto; }
 .track::before, .fill { content: ""; position: absolute; left: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; }
 .track::before { right: 0; background: #23262d; }
 .fill { width: calc(var(--thumb) / 2 + var(--volume) * (100% - var(--thumb))); background: var(--c); box-shadow: 0 0 8px var(--c); }
@@ -75,6 +77,7 @@ const CHANNELS = [
   { key: "aux", label: "Aux", color: "#a78bfa" },
 ];
 const PRESET_CHANNEL = "game";
+const MARKS = [5, 25, 50, 75, 100];
 const SEND_INTERVAL_MS = 100;
 const ACTION_ERROR_MS = 3000;
 const menu = document.getElementById("menu");
@@ -105,6 +108,7 @@ function buildChannel(channel) {
   el.style.setProperty("--c", channel.color);
   el.innerHTML = `<div class="level">
       <div class="title"><h2>${channel.label}</h2><span><b></b><small>%</small></span></div>
+      <div class="scale">${MARKS.map((mark) => `<span style="--mark: ${mark / 100}">${mark}</span>`).join("")}</div>
       <div class="track"><div class="fill"></div><div class="thumb"></div></div>
     </div>
     <button class="mute" aria-label="Mute ${channel.label}"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/>
@@ -112,6 +116,9 @@ function buildChannel(channel) {
   Object.assign(channel, { el, volume: 0, muted: false, dragging: false, lastChange: 0 });
   el.querySelector(".mute").onclick = () => toggleMute(channel);
   bindSlider(channel, el.querySelector(".track"), el.querySelector(".thumb"));
+  for (const mark of el.querySelectorAll(".scale span")) {
+    mark.onclick = () => setVolume(channel, Number(mark.textContent) / 100);
+  }
   document.getElementById("mixer").appendChild(el);
   renderChannel(channel);
 }
@@ -132,6 +139,13 @@ function sendVolume(channel) {
       channel.sending = false;
       if (channel.pendingSend) { channel.pendingSend = false; sendVolume(channel); }
     });
+}
+
+function setVolume(channel, volume) {
+  channel.volume = volume;
+  channel.lastChange = Date.now();
+  renderChannel(channel);
+  sendVolume(channel);
 }
 
 function bindSlider(channel, track, thumb) {

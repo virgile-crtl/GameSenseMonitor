@@ -27,6 +27,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt
 
+      - name: Set app version
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          Set-Content src/version.py "VERSION = '$version'"
+
       - name: Build with Nuitka
         run: |
           python -m nuitka --standalone --windows-console-mode=disable --assume-yes-for-downloads `

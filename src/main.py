@@ -4,6 +4,7 @@ from popUp import Popup
 from setting import Setting
 from data import Data
 from sonarServer import SonarServer
+from updater import run_installer
 from utils import *
 import multiprocessing, sys
 
@@ -69,7 +70,8 @@ def main():
     with multiprocessing.Manager() as manager:
         try:
             infos = manager.dict(config["app_config_values"])
-            menu = multiprocessing.Process(target=Setting, args=(infos, ))
+            update = manager.dict()
+            menu = multiprocessing.Process(target=Setting, args=(infos, update))
             menu.daemon = True
             menu.start()
         except Exception as e:
@@ -80,6 +82,9 @@ def main():
             "Start it and click on 'Restart'.", f"No answer from {gameSense.address}", menu)
             sys.exit(1)
         main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar)
+        installer = update.get("installer")
+    if installer:
+        run_installer(installer)
 
 if __name__ == "__main__":
     main()

@@ -22,6 +22,9 @@ A Python application that displays monitoring information on the **SteelSeries A
 
 > ⚠️ Please ensure that the **SteelSeries Engine** is installed and running.
 
+When a new version is released, **Update available** appears at the top of the tray menu: click it to install the update
+and restart the app. Your settings are kept.
+
 ---
 
 ## 🎛️ Sonar screen
@@ -48,8 +51,8 @@ Choose the target in the tray menu: **Sonar screen → Xeneon / PhoneBox**.
 > ⚠️ In PhoneBox mode, the firewall rule is the only protection. Without it, anyone on your network can control Sonar.
 > Unlike PhoneBox itself (TLS + pairing key), the connection is neither encrypted nor authenticated.
 
-The port can be changed with `sonar_ui_port` in `assets/config/appConfig.json`: restart the app, then use the new port
-in the widget URL and the firewall rule. An update resets it to 8767.
+The port can be changed with `sonar_ui_port` in `assets/config/userConfig.json` (created the first time you change a
+setting in the tray menu): restart the app, then use the new port in the widget URL and the firewall rule.
 
 ---
 

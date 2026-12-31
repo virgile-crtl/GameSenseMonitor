@@ -10,4 +10,6 @@ GameSenseMonitor_Installer.exe
 
 # User profiles saved by the Sonar page
 assets/config/profiles.json
+# User settings saved by the tray menu
+assets/config/userConfig.json
 docs
