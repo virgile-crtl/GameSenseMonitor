@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sonar</title>
+<style>
+:root { --bg: #0a0b0e; --card: #111317; --field: #15171c; --line: #23262d; --text: #e8eaef; --muted: #8b909c;
+  color-scheme: dark;
+  --red: #ff4d4d; --ok: #3ddc84; --page-radius: 20px; --thumb: 16px;
+  --mono: "Cascadia Mono", "Roboto Mono", "DejaVu Sans Mono", monospace; }
+* { box-sizing: border-box; margin: 0; }
+/* A background image on html stops the body background from spreading to the whole canvas,
+   so the rounded corners of the page stay transparent */
+html { height: 100%; background: linear-gradient(transparent, transparent); }
+body { height: 100%; display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow: hidden;
+  border-radius: var(--page-radius); border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  font: 500 12px/1.2 "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+header { display: flex; align-items: center; gap: 8px; }
+h1 { font: 700 12px var(--mono); letter-spacing: .15em; }
+#status { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--ok); box-shadow: 0 0 6px var(--ok); }
+#status.error { background: var(--red); box-shadow: 0 0 6px var(--red); }
+#preset { flex: 1; min-width: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--field); text-align: left; }
+#preset b { color: var(--ok); font-size: 10px; font-weight: 800; letter-spacing: .06em; }
+#preset-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#preset::after { content: "▾"; color: var(--muted); }
+#mixer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.channel { flex: 1; min-height: 0; display: flex; gap: 8px; padding: 6px; padding-left: 10px;
+  border-radius: 10px; border: 1px solid var(--line); background: var(--card); }
+.level { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: space-evenly; }
+.title { display: flex; justify-content: space-between; align-items: baseline; }
+.title h2 { color: var(--c); font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.title b { font: 700 16px var(--mono); }
+.title small { margin-left: 1px; color: var(--muted); font: 10px var(--mono); }
+/* Only the bar and the thumb react to touch: a swipe started elsewhere still changes the PhoneBox page */
+.track { position: relative; height: 24px; touch-action: none; pointer-events: none; }
+.track::before, .thumb { pointer-events: auto; }
+.track::before, .fill { content: ""; position: absolute; left: 0; top: 50%; height: 8px; margin-top: -4px; border-radius: 4px; }
+.track::before { right: 0; background: #23262d; }
+.fill { width: calc(var(--thumb) / 2 + var(--volume) * (100% - var(--thumb))); background: var(--c); box-shadow: 0 0 8px var(--c); }
+.thumb { position: absolute; left: calc(var(--volume) * (100% - var(--thumb))); top: 0; width: var(--thumb); height: 100%;
+  border-radius: 5px; border: 1.5px solid var(--c); background: color-mix(in srgb, var(--c) 18%, var(--card)); }
+.mute { width: 40px; flex: none; display: grid; place-items: center; padding: 0; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); background: transparent; }
+.mute svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.mute .cross, .muted .waves { display: none; }
+.muted .cross { display: inline; }
+.muted .mute { background: var(--c); color: var(--bg); }
+.muted .fill { opacity: .3; }
+#menu { display: none; position: fixed; inset: 0; align-items: center; justify-content: center;
+  border-radius: var(--page-radius); background: rgba(0, 0, 0, .6); }
+#menu.show { display: flex; }
+#menu-options { width: 88%; max-height: 88%; overflow-y: auto; padding: 8px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--card); }
+.option { display: block; width: 100%; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--field); font-size: 13px; text-align: left; }
+.option + .option { margin-top: 6px; }
+.option.active { border-color: var(--ok); color: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SONAR</h1><i id="status"></i>
+  <button id="preset"><b>GAME</b><span id="preset-name">—</span></button>
+</header>
+<main id="mixer"></main>
+<div id="menu"><div id="menu-options"></div></div>
+<script>
+const CHANNELS = [
+  { key: "game", label: "Game", color: "#3ddc84" },
+  { key: "chatRender", label: "Chat", color: "#4da3ff" },
+  { key: "media", label: "Média", color: "#ff4d6d" },
+  { key: "aux", label: "Aux", color: "#a78bfa" },
+];
+const PRESET_CHANNEL = "game";
+const SEND_INTERVAL_MS = 100;
+const ACTION_ERROR_MS = 3000;
+const menu = document.getElementById("menu");
+const failing = new Set();
+let actionErrorUntil = 0;
+let presetId = null;
+
+async function api(method, path) {
+  const response = await fetch(path, { method });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return method === "GET" ? response.json() : null;
+}
+
+function renderStatus() {
+  const hasError = failing.size > 0 || Date.now() < actionErrorUntil;
+  document.getElementById("status").classList.toggle("error", hasError);
+}
+
+function reportActionError() {
+  actionErrorUntil = Date.now() + ACTION_ERROR_MS;
+  renderStatus();
+  setTimeout(renderStatus, ACTION_ERROR_MS);
+}
+
+function buildChannel(channel) {
+  const el = document.createElement("section");
+  el.className = "channel";
+  el.style.setProperty("--c", channel.color);
+  el.innerHTML = `<div class="level">
+      <div class="title"><h2>${channel.label}</h2><span><b></b><small>%</small></span></div>
+      <div class="track"><div class="fill"></div><div class="thumb"></div></div>
+    </div>
+    <button class="mute" aria-label="Mute ${channel.label}"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/>
+      <path class="waves" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/><path class="cross" d="m16 9 6 6m0-6-6 6"/></svg></button>`;
+  Object.assign(channel, { el, volume: 0, muted: false, dragging: false, lastChange: 0 });
+  el.querySelector(".mute").onclick = () => toggleMute(channel);
+  bindSlider(channel, el.querySelector(".track"), el.querySelector(".thumb"));
+  document.getElementById("mixer").appendChild(el);
+  renderChannel(channel);
+}
+
+function renderChannel(channel) {
+  channel.el.style.setProperty("--volume", channel.volume);
+  channel.el.querySelector(".title b").textContent = Math.round(channel.volume * 100);
+  channel.el.classList.toggle("muted", channel.muted);
+}
+
+function sendVolume(channel) {
+  // One request at a time per channel: otherwise an older value could reach Sonar after the final one
+  if (channel.sending) { channel.pendingSend = true; return; }
+  channel.sending = true;
+  api("PUT", `/volumeSettings/classic/${channel.key}/Volume/${channel.volume.toFixed(2)}`)
+    .catch(reportActionError)
+    .finally(() => {
+      channel.sending = false;
+      if (channel.pendingSend) { channel.pendingSend = false; sendVolume(channel); }
+    });
+}
+
+function bindSlider(channel, track, thumb) {
+  let lastSent = 0;
+  const update = (event) => {
+    const rect = track.getBoundingClientRect();
+    const offset = event.clientX - rect.left - thumb.offsetWidth / 2;
+    channel.volume = Math.min(1, Math.max(0, offset / (rect.width - thumb.offsetWidth)));
+    channel.lastChange = Date.now();
+    renderChannel(channel);
+    if (Date.now() - lastSent >= SEND_INTERVAL_MS) {
+      lastSent = Date.now();
+      sendVolume(channel);
+    }
+  };
+  track.onpointerdown = (event) => {
+    channel.dragging = true;
+    track.setPointerCapture(event.pointerId);
+    update(event);
+  };
+  track.onpointermove = (event) => { if (channel.dragging) update(event); };
+  track.onpointerup = track.onpointercancel = () => {
+    channel.dragging = false;
+    sendVolume(channel);  // the last move may have been skipped by the rate limit
+  };
+}
+
+function toggleMute(channel) {
+  channel.muted = !channel.muted;
+  channel.lastChange = Date.now();
+  renderChannel(channel);
+  api("PUT", `/volumeSettings/classic/${channel.key}/Mute/${channel.muted}`).catch(reportActionError);
+}
+
+async function refreshVolumes() {
+  const requestedAt = Date.now();
+  const data = await api("GET", "/volumeSettings/classic");
+  for (const channel of CHANNELS) {
+    // A reply asked before the user's last gesture would put the slider back to an old value
+    if (channel.dragging || channel.sending || channel.lastChange > requestedAt) continue;
+    const settings = data.devices[channel.key].classic;
+    channel.volume = settings.volume;
+    channel.muted = settings.muted;
+    renderChannel(channel);
+  }
+}
+
+async function refreshPreset() {
+  const selected = await api("GET", "/configs/selected");
+  const config = selected.find((c) => c.virtualAudioDevice === PRESET_CHANNEL);
+  presetId = config ? config.id : null;
+  document.getElementById("preset-name").textContent = config ? config.name : "—";
+}
+
+async function selectPreset(id) {
+  menu.classList.remove("show");
+  try {
+    await api("PUT", `/configs/${encodeURIComponent(id)}/select`);
+    await refreshPreset();
+  } catch {
+    reportActionError();
+  }
+}
+
+async function openPresetMenu() {
+  try {
+    const presets = await api("GET", `/presets/${PRESET_CHANNEL}`);
+    const favorites = presets.filter((p) => p.isFavorite).sort((a, b) => a.favoritePosition - b.favoritePosition);
+    document.getElementById("menu-options").replaceChildren(...favorites.map((preset) => {
+      const button = document.createElement("button");
+      button.className = "option" + (preset.id === presetId ? " active" : "");
+      button.textContent = preset.name;
+      button.onclick = () => selectPreset(preset.id);
+      return button;
+    }));
+    menu.classList.add("show");
+  } catch {
+    reportActionError();
+  }
+}
+
+// Waits for each answer before scheduling the next one, so requests never pile up when Sonar is slow
+function every(intervalMs, refresh) {
+  const run = async () => {
+    try {
+      await refresh();
+      failing.delete(refresh);
+    } catch {
+      failing.add(refresh);
+    }
+    renderStatus();
+    setTimeout(run, intervalMs);
+  };
+  run();
+}
+
+menu.onclick = (event) => { if (event.target === menu) menu.classList.remove("show"); };
+document.getElementById("preset").onclick = openPresetMenu;
+CHANNELS.forEach(buildChannel);
+every(1000, refreshVolumes);
+every(3000, refreshPreset);
+</script>
+</body>
+</html>

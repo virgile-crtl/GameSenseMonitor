@@ -35,12 +35,16 @@ header h1 { font: 700 20px var(--mono); letter-spacing: .3em; }
 .output::after { content: "▾"; position: absolute; right: 14px; }
 .output svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
 .select.empty { border-color: var(--red); color: var(--red); }
-.slider { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 48px 1fr; padding: 12px 0; touch-action: none; }
-.scale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-right: 10px;
-  margin: -6px 0; color: var(--muted); font: 11px var(--mono); }
-.track { position: relative; }
+.slider { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 48px 1fr; padding: 12px 0; pointer-events: none; }
+.scale { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; padding-right: 26px;
+  margin: -11px 0; color: var(--muted); font: 20px/22px var(--mono); }
+/* The last number is 5, not 0: raise it to its real level on the bar */
+.scale span:last-child { position: relative; bottom: 5%; }
+.track { position: relative; touch-action: none; }
 .track::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; margin-left: -6px;
   border-radius: 6px; background: #1b1e24; }
+/* Only the bar, the thumb and the numbers react to touch, not the empty space around them */
+.track::before, .thumb, .scale span { pointer-events: auto; }
 .fill { position: absolute; left: 50%; bottom: 0; width: 12px; margin-left: -6px; border-radius: 6px;
   background: var(--c); box-shadow: 0 0 16px var(--c), 0 0 4px var(--c); }
 .thumb { position: absolute; left: 50%; width: 44px; height: 24px; margin-left: -22px; transform: translateY(50%);
@@ -112,7 +116,7 @@ function buildChannel(channel) {
     <button class="select preset"><span class="label"></span></button>
     <button class="select output">${ICON_HEADPHONES}<span class="label"></span></button>
     <div class="slider">
-      <div class="scale"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>
+      <div class="scale"><span>100</span><span>75</span><span>50</span><span>25</span><span>5</span></div>
       <div class="track"><div class="fill"></div><div class="thumb"></div></div>
     </div>
     <div class="value"><b></b><small>%</small></div>
@@ -126,7 +130,10 @@ function buildChannel(channel) {
   el.querySelector(".preset").onclick = () => openPresetMenu(channel);
   el.querySelector(".output").onclick = () => openOutputMenu(channel);
   el.querySelector(".mute").onclick = () => toggleMute(channel);
-  bindSlider(channel, el.querySelector(".slider"), el.querySelector(".track"));
+  bindSlider(channel, el.querySelector(".track"));
+  for (const mark of el.querySelectorAll(".scale span")) {
+    mark.onclick = () => setVolume(channel, Number(mark.textContent) / 100);
+  }
   document.getElementById("mixer").appendChild(el);
   renderVolume(channel);
 }
@@ -152,7 +159,14 @@ function sendVolume(channel) {
     });
 }
 
-function bindSlider(channel, slider, track) {
+function setVolume(channel, volume) {
+  channel.volume = volume;
+  channel.lastChange = Date.now();
+  renderVolume(channel);
+  sendVolume(channel);
+}
+
+function bindSlider(channel, track) {
   let lastSent = 0;
   const update = (event) => {
     const rect = track.getBoundingClientRect();
@@ -164,13 +178,13 @@ function bindSlider(channel, slider, track) {
       sendVolume(channel);
     }
   };
-  slider.onpointerdown = (event) => {
+  track.onpointerdown = (event) => {
     channel.dragging = true;
-    slider.setPointerCapture(event.pointerId);
+    track.setPointerCapture(event.pointerId);
     update(event);
   };
-  slider.onpointermove = (event) => { if (channel.dragging) update(event); };
-  slider.onpointerup = slider.onpointercancel = () => {
+  track.onpointermove = (event) => { if (channel.dragging) update(event); };
+  track.onpointerup = track.onpointercancel = () => {
     channel.dragging = false;
     sendVolume(channel);  // the last move may have been skipped by the rate limit
   };

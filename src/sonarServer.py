@@ -12,6 +12,7 @@ PAGES = {
     "xeneon": get_resource_path("assets\\web\\sonar-widget.html"),
     "phonebox": get_resource_path("assets\\web\\sonar-phonebox.html"),
 }
+COMPACT_PAGE = get_resource_path("assets\\web\\sonar-phonebox-compact.html")
 PROFILES_PATH = get_resource_path("assets\\config\\profiles.json")
 EMPTY_PROFILES = b'{"active":"","profiles":[]}'
 
@@ -82,7 +83,9 @@ class SonarRequestHandler(BaseHTTPRequestHandler):
             body = self.rfile.read(length)
             path = self.path.split("?")[0]
             if self.command == "GET" and path in ("/", "/sonar-widget.html"):
-                self.send_page()
+                self.send_page(self.server.page_path)
+            elif self.command == "GET" and path == "/compact":
+                self.send_page(COMPACT_PAGE)
             elif path == "/bridge/version":
                 self.send_body(200, b'{"version":2}', "application/json")
             elif path == "/bridge/profiles":
@@ -104,8 +107,8 @@ class SonarRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_page(self):
-        with open(self.server.page_path, "rb") as file:
+    def send_page(self, page_path):
+        with open(page_path, "rb") as file:
             self.send_body(200, file.read(), "text/html; charset=utf-8")
 
     def handle_profiles(self, body):

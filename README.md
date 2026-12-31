@@ -36,6 +36,8 @@ Choose the target in the tray menu: **Sonar screen → Xeneon / PhoneBox**.
   New-NetFirewallRule -DisplayName "GameSenseMonitor Sonar" -Direction Inbound -Protocol TCP -LocalPort 8767 -RemoteAddress <tablet IP> -Action Allow
   ```
 
+  For a small widget, use `http://<PC IP>:8767/compact` instead: volumes, mutes and Game preset only.
+
   Windows may also ask whether to allow GameSenseMonitor on networks. Whatever you answer, that prompt creates rules for the whole
   program (Allow on every port, or Block) that override the rule above. Disable them:
 
@@ -93,6 +95,7 @@ in the widget URL and the firewall rule. An update resets it to 8767.
      --include-data-files=assets/config/appConfig.json=assets/config/ \
      --include-data-files=assets/web/sonar-widget.html=assets/web/ \
      --include-data-files=assets/web/sonar-phonebox.html=assets/web/ \
+     --include-data-files=assets/web/sonar-phonebox-compact.html=assets/web/ \
      --follow-imports --windows-icon-from-ico=assets/icons/appIcon.ico \
      --windows-uac-admin --output-filename=GameSenseMonitor.exe src/main.py
    ```
