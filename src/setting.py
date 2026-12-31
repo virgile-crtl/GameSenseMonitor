@@ -3,6 +3,7 @@ from PIL import Image
 from utils import get_resource_path
 from popUp import Popup
 from updater import get_available_update, download_installer
+from startupTask import create_startup_task, delete_startup_task
 import subprocess, threading, time
 
 UPDATE_CHECK_INTERVAL = 6 * 60 * 60
@@ -163,11 +164,15 @@ class Setting:
 
     def set_task_activation(self, value):
         def inner(item):
-            self.infos["task_activation"] = value
-            if self.infos["task_activation"] == "Yes":
-                subprocess.run('schtasks /create /tn "GameSenseMonitor_Startup" /tr "powershell -WindowStyle Hidden -Command Start-Process \'GameSenseMonitor.exe\' -WorkingDirectory \'%LOCALAPPDATA%\\GameSenseMonitor\'" /sc onlogon /delay 0001:00 /rl highest /f', shell=True)
+            if value == "Yes":
+                try:
+                    create_startup_task()
+                except (OSError, subprocess.CalledProcessError) as e:
+                    Popup().error("Error while creating the startup task.", f"{e}")
+                    return self.infos["task_activation"]
             else:
-                subprocess.run('schtasks /delete /tn "GameSenseMonitor_Startup" /f', shell=True)
+                delete_startup_task()
+            self.infos["task_activation"] = value
             return self.infos["task_activation"]
         return inner
 
