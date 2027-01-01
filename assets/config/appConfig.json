@@ -91,6 +91,7 @@
         "cpu_sensor": "CPU Package",
         "gpu": "",
         "gpu_sensor": "GPU Hot Spot",
+        "device_switching": false,
         "sonar_screen": "off",
         "sonar_ui_port": 8767
     }

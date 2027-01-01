@@ -3,17 +3,29 @@ from controller import Controller
 from popUp import Popup
 from setting import Setting
 from data import Data
-from sonarServer import SonarServer
+from deviceLists import DeviceManager
+from sonarServer import SonarServer, call_sonar, is_sonar_switching
 from updater import run_installer
 from utils import *
 import multiprocessing, sys
 
-def main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar):
+def check_device_switching(popUp, config):
+    values = config["app_config_values"]
+    while values["device_switching"] and is_sonar_switching():
+        choice = popUp.sonar_switching()
+        if choice == "quit":
+            sys.exit(0)
+        if choice == "disable":
+            values["device_switching"] = False
+            saved_config(popUp, config)
+
+def main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar, devices):
     error_count = 1
     registered = False
     failed_screen = None
     try:
         while menu.is_alive():
+            devices.enabled = infos["device_switching"]
             screen = infos["sonar_screen"]
             # A target whose port was taken is only retried once the user picks another one
             if screen != failed_screen:
@@ -22,7 +34,7 @@ def main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar):
                     failed_screen = None
                 except OSError as e:
                     failed_screen = screen
-                    popUp.error(f"Sonar screen: port {sonar.port} is already in use.", f"{e}")
+                    popUp.error(f"Sonar screen and Manage devices: port {sonar.port} is already in use.", f"{e}")
             if infos["headset_enabled"]:
                 if not registered:
                     connection_with_sonar(controller, gameSense, popUp, menu)
@@ -63,12 +75,15 @@ def main():
         config_values["gpu"] = data.get_device(data.gpus, config_values["gpu"])
         gameSense = GameSense()
         controller = Controller(config)
-        sonar = SonarServer(config["app_config_values"]["sonar_ui_port"])
+        devices = DeviceManager(call_sonar)
+        sonar = SonarServer(config["app_config_values"]["sonar_ui_port"], devices)
     except Exception as e:
         popUp.error("Error while initializing the program.\n"+
         "Necessary files are missing or cannot be loaded.\n"+
         "Please check the Program Data.", f"{e}")
         sys.exit(1)
+
+    check_device_switching(popUp, config)
 
     with multiprocessing.Manager() as manager:
         try:
@@ -85,7 +100,8 @@ def main():
             popUp.error_restart("SteelSeries GG is not running.\n" +
             "Start it and click on 'Restart'.", f"No answer from {gameSense.address}", menu)
             sys.exit(1)
-        main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar)
+        devices.start()
+        main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar, devices)
         installer = update.get("installer")
     if installer:
         run_installer(installer)

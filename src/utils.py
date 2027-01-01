@@ -68,6 +68,9 @@ def load_config_files():
         if not "headset_enabled" in infos["app_config_values"]:
             raise Exception("The configuration file seems corrupted.\n"+
             "Error while getting the headset screen activation.\n")
+        if not "device_switching" in infos["app_config_values"]:
+            raise Exception("The configuration file seems corrupted.\n"+
+            "Error while getting the device switching activation.\n")
         sonar_screen = infos["app_config_values"].get("sonar_screen")
         sonar_screen = OLD_SONAR_SCREENS.get(sonar_screen, sonar_screen)
         if sonar_screen not in ("off", "local", "network"):

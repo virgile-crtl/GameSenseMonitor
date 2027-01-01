@@ -2,9 +2,10 @@ from pystray import MenuItem, Menu, Icon
 from PIL import Image
 from utils import get_resource_path
 from popUp import Popup
+from sonarServer import is_sonar_switching
 from updater import get_available_update, download_installer
 from startupTask import create_startup_task, delete_startup_task
-import subprocess, threading, time
+import subprocess, threading, time, webbrowser
 
 UPDATE_CHECK_INTERVAL = 6 * 60 * 60
 
@@ -58,6 +59,12 @@ class Setting:
                 MenuItem('Disabled', self.set_sonar_screen("off"), checked=self.get_sonar_screen("off"), radio=True),
                 MenuItem('Local', self.set_sonar_screen("local"), checked=self.get_sonar_screen("local"), radio=True),
                 MenuItem('Local network', self.set_sonar_screen("network"), checked=self.get_sonar_screen("network"), radio=True)
+            )),
+            MenuItem('Device switching', Menu(
+                MenuItem('Enabled', self.set_device_switching(True), checked=self.get_device_switching(True), radio=True),
+                MenuItem('Disabled', self.set_device_switching(False), checked=self.get_device_switching(False), radio=True),
+                Menu.SEPARATOR,
+                MenuItem('Manage devices', self.open_devices_page)
             )),
             MenuItem('Launch app at startup',Menu(
                 MenuItem('Yes', self.set_task_activation("Yes"), checked=self.get_task_activation("Yes"), radio=True),
@@ -119,6 +126,24 @@ class Setting:
         def inner(item):
                 return self.infos["sonar_screen"] == value
         return inner
+
+    def set_device_switching(self, value):
+        def inner(icon, item):
+                if value and is_sonar_switching():
+                    Popup().error("Turn off device switching in Sonar first.",
+                        "In Sonar: select a device > Device Manager > Automatic backup device switch.")
+                    return self.infos["device_switching"]
+                self.infos["device_switching"] = value
+                return self.infos["device_switching"]
+        return inner
+
+    def get_device_switching(self, value):
+        def inner(item):
+                return self.infos["device_switching"] == value
+        return inner
+
+    def open_devices_page(self, icon, item):
+        webbrowser.open(f"http://127.0.0.1:{self.infos['sonar_ui_port']}/devices")
 
     def set_current_event(self, value):
         def inner(icon, item):

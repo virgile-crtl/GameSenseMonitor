@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GameSenseMonitor · Périphériques</title>
+<style>
+:root { --bg: #0a0b0e; --card: #111317; --field: #15171c; --line: #23262d; --text: #e8eaef; --muted: #8b909c; --red: #ff4d4d;
+  color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+body { max-width: 720px; margin: 0 auto; padding: 32px 20px; background: var(--bg); color: var(--text);
+  font: 500 16px/1.4 "Segoe UI", sans-serif; }
+h1 { font-size: 22px; }
+h2 { margin-top: 24px; color: var(--muted); font-size: 14px; }
+button { min-height: 44px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--field);
+  color: var(--text); font: inherit; cursor: pointer; }
+button:hover:enabled { border-color: var(--muted); }
+button:disabled { opacity: .3; cursor: default; }
+#message { min-height: 22px; margin: 8px 0 16px; color: var(--muted); }
+#message.error { color: var(--red); }
+#tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#tabs .active { border-color: var(--c); color: var(--c); }
+.device { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 8px 8px 16px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); }
+.device .name { flex: 1; min-width: 0; }
+.device.absent .name { color: var(--muted); }
+#absent { margin-top: 24px; }
+</style>
+</head>
+<body>
+<h1>Périphériques Sonar</h1>
+<p id="message">Chargement…</p>
+<nav id="tabs"></nav>
+<main id="list"></main>
+<button id="absent" hidden></button>
+<script>
+const CHANNELS = [
+  { key: "game", label: "Game", color: "#3ddc84" },
+  { key: "chatRender", label: "Chat", color: "#4da3ff" },
+  { key: "media", label: "Média", color: "#ff4d6d" },
+  { key: "aux", label: "Aux", color: "#a78bfa" },
+  { key: "chatCapture", label: "Mic", color: "#ff9a1f" },
+];
+const REFRESH_MS = 4000;
+const list = document.getElementById("list");
+const absentButton = document.getElementById("absent");
+let channel = CHANNELS[0];
+let state = null;
+let showAbsent = false;
+let saving = false;
+
+function setMessage(text, isError) {
+  const message = document.getElementById("message");
+  message.textContent = text;
+  message.classList.toggle("error", isError);
+}
+
+function renderMessage() {
+  if (!state.enabled) return setMessage("Bascule automatique désactivée (icône de l'app → Device switching).", false);
+  if (state.sonarAutoSwitch) return setMessage("Désactive la bascule auto dans Sonar (Device Manager).", true);
+  setMessage("Chaque canal utilise le premier périphérique disponible de sa liste.", false);
+}
+
+function renderTabs() {
+  document.getElementById("tabs").replaceChildren(...CHANNELS.map((c) => {
+    const button = document.createElement("button");
+    button.textContent = c.label;
+    button.style.setProperty("--c", c.color);
+    button.classList.toggle("active", c === channel);
+    button.onclick = () => { channel = c; render(); };
+    return button;
+  }));
+}
+
+function render() {
+  renderTabs();
+  if (!state) return;
+  renderMessage();
+  const visible = state.channels[channel.key].devices.filter((d) => showAbsent || d.available);
+  const included = visible.filter((d) => !d.excluded);
+  const excluded = visible.filter((d) => d.excluded);
+  list.replaceChildren();
+  addTitle("Ordre de priorité");
+  included.forEach((device, i) => addRow(device, [
+    ["↑", "Monter", included[i - 1] && (() => moveDevice(device, included[i - 1]))],
+    ["↓", "Descendre", included[i + 1] && (() => moveDevice(device, included[i + 1]))],
+    ["Exclure", "Exclure", () => excludeDevice(device)],
+  ]));
+  if (excluded.length) addTitle("Exclus");
+  excluded.forEach((device) => addRow(device, [["Remettre", "Remettre", () => includeDevice(device)]]));
+  absentButton.hidden = false;
+  absentButton.textContent = showAbsent ? "Masquer les absents" : "Afficher les absents";
+}
+
+function addTitle(text) {
+  const title = document.createElement("h2");
+  title.textContent = text;
+  list.appendChild(title);
+}
+
+function addRow(device, actions) {
+  const row = document.createElement("div");
+  row.className = "device" + (device.available ? "" : " absent");
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = device.name;
+  row.appendChild(name);
+  for (const [text, label, onclick] of actions) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.ariaLabel = `${label} ${device.name}`;
+    button.disabled = !onclick;
+    button.onclick = onclick || null;
+    row.appendChild(button);
+  }
+  list.appendChild(row);
+}
+
+function moveDevice(device, neighbor) {
+  const devices = state.channels[channel.key].devices;
+  const reordered = devices.filter((d) => d !== device);
+  reordered.splice(devices.indexOf(neighbor), 0, device);
+  save(reordered);
+}
+
+function excludeDevice(device) {
+  save(state.channels[channel.key].devices.map((d) => d === device ? { ...d, excluded: true } : d));
+}
+
+function includeDevice(device) {
+  // Last, so that the sound does not switch to it right away
+  save([...state.channels[channel.key].devices.filter((d) => d !== device), { ...device, excluded: false }]);
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+async function save(devices) {
+  if (saving) return;
+  saving = true;
+  const body = JSON.stringify({
+    order: devices.map((d) => d.id),
+    excluded: devices.filter((d) => d.excluded).map((d) => d.id),
+  });
+  try {
+    state = await request(`/bridge/devices/${channel.key}/list`, { method: "PUT", body });
+    render();
+  } catch {
+    // The list may have changed since it was displayed
+    await refresh();
+    setMessage("Modification non enregistrée, réessaie.", true);
+  }
+  saving = false;
+}
+
+async function refresh() {
+  try {
+    const next = await request("/bridge/devices");
+    // Redrawing only on changes keeps the keyboard focus on the buttons.
+    // The old state is kept too: the displayed buttons refer to its devices
+    if (JSON.stringify(next) === JSON.stringify(state)) return renderMessage();
+    state = next;
+    render();
+  } catch {
+    setMessage("Sonar ou GameSenseMonitor injoignable.", true);
+  }
+}
+
+absentButton.onclick = () => { showAbsent = !showAbsent; render(); };
+renderTabs();
+refresh();
+setInterval(() => { if (!saving) refresh(); }, REFRESH_MS);
+</script>
+</body>
+</html>

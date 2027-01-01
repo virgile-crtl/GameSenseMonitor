@@ -2,19 +2,22 @@ import ipaddress, json, os, threading, warnings
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import requests
 from urllib3.exceptions import InsecureRequestWarning
+from deviceLists import CHANNELS, SonarError, StaleListError
 from utils import get_resource_path
 
 # Only place where the listen address is chosen
-LISTEN_ADDRESSES = {"local": "127.0.0.1", "network": "0.0.0.0"}
+LISTEN_ADDRESSES = {"off": "127.0.0.1", "local": "127.0.0.1", "network": "0.0.0.0"}
 MAX_BODY_SIZE = 1048576
 TIMEOUT = 5
 PAGES = {
+    "/devices": get_resource_path("assets\\web\\devices.html"),
     "/xeneon": get_resource_path("assets\\web\\sonar-xeneon.html"),
     "/phonebox": get_resource_path("assets\\web\\sonar-phonebox.html"),
     "/phonebox-compact": get_resource_path("assets\\web\\sonar-phonebox-compact.html"),
 }
 PROFILES_PATH = get_resource_path("assets\\config\\profiles.json")
 EMPTY_PROFILES = b'{"active":"","profiles":[]}'
+sonar_address = None
 
 # GG serves a self-signed certificate on localhost. Set once here because
 # warnings.catch_warnings() is not thread-safe and the server answers in several threads
@@ -55,8 +58,30 @@ def find_sonar_address():
         return None
 
 
+def call_sonar(method, path, body=None, headers=None):
+    global sonar_address
+    for _ in range(2):
+        address = sonar_address or find_sonar_address()
+        if not address:
+            break
+        try:
+            response = requests.request(method, address + path, data=body, headers=headers, timeout=TIMEOUT)
+            sonar_address = address
+            return response
+        except requests.exceptions.RequestException:
+            # Sonar may have restarted on another port: look for it again
+            sonar_address = None
+    return None
+
+
+def is_sonar_switching():
+    response = call_sonar("GET", "/fallbackSettings/isEnabled")
+    return bool(response and response.json())
+
+
 class SonarRequestHandler(BaseHTTPRequestHandler):
-    sonar_address = None
+    devices = None
+    screen = None
     profiles_lock = threading.Lock()
 
     def do_GET(self):
@@ -82,12 +107,18 @@ class SonarRequestHandler(BaseHTTPRequestHandler):
                 return self.send_body(413)
             body = self.rfile.read(length)
             path = self.path.split("?")[0]
+            is_devices_route = path == "/bridge/devices" or path.startswith("/bridge/devices/")
+            # Without Sonar screen, only the page opened from the tray menu is served
+            if self.screen == "off" and path != "/devices" and not is_devices_route:
+                return self.send_body(404)
             if self.command == "GET" and path in PAGES:
                 self.send_page(PAGES[path])
             elif path == "/bridge/version":
                 self.send_body(200, b'{"version":2}', "application/json")
             elif path == "/bridge/profiles":
                 self.handle_profiles(body)
+            elif is_devices_route:
+                self.handle_devices(path, body)
             else:
                 self.forward_to_sonar(body)
         except ConnectionError:
@@ -128,25 +159,34 @@ class SonarRequestHandler(BaseHTTPRequestHandler):
                 body = EMPTY_PROFILES
         self.send_body(200, body, "application/json")
 
+    def handle_devices(self, path, body):
+        try:
+            if self.command == "PUT":
+                channel, action = path.removeprefix("/bridge/devices/").split("/")
+                data = json.loads(body)
+                if channel not in CHANNELS or action not in ("list", "output"):
+                    return self.send_body(400)
+                if action == "list":
+                    self.devices.set_list(channel, data["order"], data["excluded"])
+                else:
+                    self.devices.set_output(channel, data["id"])
+            self.send_body(200, json.dumps(self.devices.get_state()).encode(), "application/json")
+        except StaleListError:
+            self.send_body(409)
+        except SonarError:
+            self.send_body(502)
+        except (ValueError, KeyError, TypeError):
+            self.send_body(400)
+
     def forward_to_sonar(self, body):
         headers = {}
         if self.headers.get("Content-Type"):
             headers["Content-Type"] = self.headers["Content-Type"]
-        for _ in range(2):
-            if not SonarRequestHandler.sonar_address:
-                SonarRequestHandler.sonar_address = find_sonar_address()
-            if not SonarRequestHandler.sonar_address:
-                break
-            try:
-                response = requests.request(self.command, SonarRequestHandler.sonar_address + self.path,
-                    data=body or None, headers=headers, timeout=TIMEOUT)
-            except requests.exceptions.RequestException:
-                # Sonar may have restarted on another port: look for it again
-                SonarRequestHandler.sonar_address = None
-                continue
-            return self.send_body(response.status_code, response.content,
-                response.headers.get("Content-Type", "application/json"))
-        self.send_body(502)
+        response = call_sonar(self.command, self.path, body or None, headers)
+        if response is None:
+            return self.send_body(502)
+        self.send_body(response.status_code, response.content,
+            response.headers.get("Content-Type", "application/json"))
 
     def log_request(self, code="-", size="-"):
         # The page polls Sonar all the time: only log changes
@@ -165,18 +205,19 @@ class SonarHTTPServer(ThreadingHTTPServer):
 
 class SonarServer:
 
-    def __init__(self, port):
+    def __init__(self, port, devices):
+        SonarRequestHandler.devices = devices
         self.port = port
         self.server = None
-        self.screen = "off"
+        self.screen = None
 
     def apply(self, screen):
         if screen == self.screen:
             return
         self.stop()
-        if screen in LISTEN_ADDRESSES:
-            self.server = SonarHTTPServer((LISTEN_ADDRESSES[screen], self.port), SonarRequestHandler)
-            threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        SonarRequestHandler.screen = screen
+        self.server = SonarHTTPServer((LISTEN_ADDRESSES[screen], self.port), SonarRequestHandler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.screen = screen
 
     def stop(self):
@@ -184,4 +225,4 @@ class SonarServer:
             self.server.shutdown()
             self.server.server_close()
             self.server = None
-        self.screen = "off"
+        self.screen = None

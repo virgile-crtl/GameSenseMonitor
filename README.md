@@ -60,6 +60,23 @@ Several screens can be used at the same time.
 > ⚠️ In **Local network** mode, the firewall rule is the only protection. Without it, anyone on your network can control Sonar.
 > Unlike PhoneBox itself (TLS + pairing key), the connection is neither encrypted nor authenticated.
 
+### Device order
+
+GameSenseMonitor keeps its own device order and exclusions for each channel, microphone included, because Sonar loses them
+when Windows recreates a device. In the device menu of a channel (Xeneon and PhoneBox pages), **Gérer** changes the order and the exclusions.
+
+- **Automatique**: the channel uses the first available device of its list, never an excluded one.
+- **A device chosen by hand** is kept until it disappears, you choose **Automatique**, or the app restarts.
+- It also works when **Sonar screen** is **Disabled**, but only in Sonar's Classic mode.
+
+Turn it on in the tray menu: **Device switching → Enabled** (disabled by default). **Device switching → Manage devices** opens a page
+to change the lists from this PC, even when **Sonar screen** is **Disabled**.
+
+> ⚠️ Turn off Sonar's own switching first: **Sonar → select a device → Device Manager → Automatic backup device switch**.
+> If both are on, GameSenseMonitor asks you to turn one off before it starts.
+
+The lists are imported from Sonar at the first start, then saved in `assets/config/deviceLists.json`.
+
 The port can be changed with `sonar_ui_port` in `assets/config/userConfig.json` (created the first time you change a
 setting in the tray menu): restart the app, then use the new port in the widget URL and the firewall rule.
 
@@ -108,6 +125,7 @@ setting in the tray menu): restart the app, then use the new port in the widget 
      --include-data-files=assets/web/sonar-xeneon.html=assets/web/ \
      --include-data-files=assets/web/sonar-phonebox.html=assets/web/ \
      --include-data-files=assets/web/sonar-phonebox-compact.html=assets/web/ \
+     --include-data-files=assets/web/devices.html=assets/web/ \
      --follow-imports --windows-icon-from-ico=assets/icons/appIcon.ico \
      --windows-uac-admin --output-filename=GameSenseMonitor.exe src/main.py
    ```

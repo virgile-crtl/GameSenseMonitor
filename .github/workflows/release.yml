@@ -41,6 +41,7 @@ jobs:
             --include-data-files=assets/web/sonar-xeneon.html=assets/web/ `
             --include-data-files=assets/web/sonar-phonebox.html=assets/web/ `
             --include-data-files=assets/web/sonar-phonebox-compact.html=assets/web/ `
+            --include-data-files=assets/web/devices.html=assets/web/ `
             --follow-imports --windows-icon-from-ico=assets/icons/appIcon.ico `
             --windows-uac-admin --output-filename=GameSenseMonitor.exe src/main.py
 

@@ -12,4 +12,6 @@ GameSenseMonitor_Installer.exe
 assets/config/profiles.json
 # User settings saved by the tray menu
 assets/config/userConfig.json
+# Device order and exclusions of each Sonar channel
+assets/config/deviceLists.json
 docs

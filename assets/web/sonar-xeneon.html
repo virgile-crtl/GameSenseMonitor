@@ -120,6 +120,10 @@ svg{fill:currentColor}
 .pi.add{flex:none;border-style:dashed;color:#37a4ff}
 .srow{display:flex;justify-content:space-between;align-items:center;height:52px;flex:none;padding:0 8px 0 24px;border-radius:12px;background:#141729;border:1px solid #232846;font-size:25px;color:#c3c8e0}
 .srow .pi{height:40px;min-height:0;padding:0 18px;margin:0;font-size:21px}
+.dname{flex:1;min-width:0;align-self:center;font-size:25px;color:#c3c8e0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dname.off{color:#7b8399}
+.pi.ar{width:80px}
+.pi:disabled{opacity:.3;pointer-events:none}
 .sec{flex:none;font-size:22px;color:#7b8399;margin-top:6px}
 .hl{cursor:pointer}
 .hint{position:absolute;left:455px;top:686px;font-size:17px;color:#5d6485;letter-spacing:.02em;pointer-events:none}
@@ -343,13 +347,14 @@ var BRIDGE_OK = false, BV = 0, PROF = {active:'', profiles:[]}, OV = [];
 var pkMode = 'preset';
 var RID = {game:'game', chatRender:'chat', media:'media', aux:'aux', chatCapture:'mic'};
 var DEV = [], ROUTE = {};
+var BD = null, bdAbs = false, bdBusy = false;  // device lists of GameSenseMonitor, null with sonar-bridge.ps1
 function openPk(c){
   pkMode = 'preset'; pkDev = c; pkScrolled = false; pk.style.setProperty('--c', c[2]); pk.style.display = 'flex';
   document.getElementById('pkt').textContent = 'Préréglages · ' + c[1]; renderPk(); loadPre(c[0]);
 }
 function openDv(c){
   pkMode = 'dev'; pkDev = c; pkScrolled = false; pk.style.setProperty('--c', c[2]); pk.style.display = 'flex';
-  document.getElementById('pkt').textContent = (c[0] === 'chatCapture' ? 'Entrée' : 'Sortie') + ' · ' + c[1]; renderPk(); loadDevs(); loadRoute();
+  document.getElementById('pkt').textContent = (c[0] === 'chatCapture' ? 'Entrée' : 'Sortie') + ' · ' + c[1]; renderPk(); loadDevs(); loadRoute(); loadBd();
 }
 function openProf(){
   pkMode = 'prof'; pkDev = ['prof', 'Profils', '#37a4ff']; pk.style.setProperty('--c', '#37a4ff'); pk.style.display = 'flex';
@@ -406,24 +411,88 @@ function setRoute(k, id){
     errT = Date.now(); adt.textContent = 'Route failed: ' + (e.message || e) + ' (PUT /classicRedirections/' + RID[k] + '/deviceId/…)'; ad.className = ''; loadRoute();
   });
 }
+// ---- Device order and exclusions (GameSenseMonitor only)
+function loadBd(){
+  return getJ('/bridge/devices').then(function(j){ BD = j; }, function(){ BD = null; })
+    .then(function(){ if (pkMode === 'dev' || pkMode === 'mng') renderPk(); });
+}
+function putBd(k, action, data){
+  if (bdBusy) return;
+  bdBusy = true;
+  fetch(BASE + '/bridge/devices/' + k + '/' + action, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)})
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(j){ BD = j; loadRoute(); })
+    .catch(function(e){ toast('Modification impossible : ' + (e.message || e), 4000); return loadBd(); })
+    .then(function(){ bdBusy = false; renderPk(); });
+}
+function bdChoices(k){
+  var a = BD.channels[k].devices.filter(function(d){ return d.available && !d.excluded; })
+                                .map(function(d){ return {id:d.id, name:shortDev(d.name)}; });
+  return BD.enabled ? [{id:null, name:'Automatique' + (a.length ? ' (' + a[0].name + ')' : '')}].concat(a) : a;
+}
+function bdActive(k){ return BD.channels[k].manual || !BD.enabled || BD.sonarAutoSwitch ? BD.channels[k].current : null; }
+function bdSave(k, devs){
+  putBd(k, 'list', {order:devs.map(function(d){ return d.id; }),
+                    excluded:devs.filter(function(d){ return d.excluded; }).map(function(d){ return d.id; })});
+}
+function openMng(c){
+  pkMode = 'mng'; document.getElementById('pkt').textContent = 'Gérer · ' + c[1]; renderPk();
+}
+function renderMng(){
+  var k = pkDev[0], l = document.getElementById('pkl'), ix = document.getElementById('pki'), top = l.scrollTop;
+  l.className = 'prof'; l.innerHTML = ''; ix.innerHTML = ''; ix.style.display = 'none';
+  if (!BD){ l.innerHTML = '<div class="pke">Chargement…</div>'; return; }
+  var all = BD.channels[k].devices;
+  var vis = all.filter(function(d){ return bdAbs || d.available; });
+  var inc = vis.filter(function(d){ return !d.excluded; }), exc = vis.filter(function(d){ return d.excluded; });
+  function without(d){ return all.filter(function(x){ return x !== d; }); }
+  function move(d, to){ var a = without(d); a.splice(all.indexOf(to), 0, d); bdSave(k, a); }
+  function button(parent, cls, text, fn){
+    var b = document.createElement('button'); b.className = 'pi ' + cls; b.textContent = text; b.disabled = !fn; b.onclick = fn || null; parent.appendChild(b);
+  }
+  function row(d){
+    var r = document.createElement('div'), n = document.createElement('span'); r.className = 'prow';
+    n.className = 'dname' + (d.available ? '' : ' off'); n.textContent = shortDev(d.name); r.appendChild(n); l.appendChild(r);
+    return r;
+  }
+  inc.forEach(function(d, i){
+    var r = row(d);
+    button(r, 'ar', '↑', inc[i-1] && function(){ move(d, inc[i-1]); });
+    button(r, 'ar', '↓', inc[i+1] && function(){ move(d, inc[i+1]); });
+    button(r, 'sm', 'Exclure', function(){ bdSave(k, all.map(function(x){ return x === d ? {id:d.id, excluded:true} : x; })); });
+  });
+  if (exc.length){ var s = document.createElement('div'); s.className = 'sec'; s.textContent = 'Exclus'; l.appendChild(s); }
+  exc.forEach(function(d){
+    // Last, so that the sound does not switch to it right away
+    button(row(d), 'sm', 'Remettre', function(){ bdSave(k, without(d).concat({id:d.id, excluded:false})); });
+  });
+  button(l, 'add', bdAbs ? 'Masquer les absents' : 'Afficher les absents', function(){ bdAbs = !bdAbs; renderPk(); });
+  button(l, 'add', 'Retour', function(){ openDv(pkDev); });
+  l.scrollTop = top;
+}
 function renderPk(){
   if (!pkDev) return;
   if (pkMode === 'prof') return renderProf();
+  if (pkMode === 'mng') return renderMng();
   if (pkMode === 'set') return renderSet();
   var k = pkDev[0], dev = pkMode === 'dev';
-  var l = document.getElementById('pkl'), ix = document.getElementById('pki'), list = dev ? devList(k) : PRE[k];
+  var l = document.getElementById('pkl'), ix = document.getElementById('pki'), list = dev ? (BD ? bdChoices(k) : devList(k)) : PRE[k];
   l.className = dev ? 'two' : ''; l.innerHTML = ''; ix.innerHTML = ''; ix.style.display = 'none';
   if (!list || (dev && !DEV.length)){ l.innerHTML = '<div class="pke">Chargement…</div>'; return; }
-  if (!list.length){ l.innerHTML = '<div class="pke">' + (dev ? 'Aucun appareil trouvé.' : 'Aucun préréglage trouvé pour ce canal.') + '</div>'; return; }
+  if (!list.length && !(dev && BD)){ l.innerHTML = '<div class="pke">' + (dev ? 'Aucun appareil trouvé.' : 'Aucun préréglage trouvé pour ce canal.') + '</div>'; return; }
+  if (dev && BD && BD.enabled && BD.sonarAutoSwitch) l.innerHTML = '<div class="pke">Désactive la bascule auto dans Sonar (Device Manager)</div>';
   var first = {}, active = null;
   list.forEach(function(x){
-    var on = dev ? ROUTE[k] === x.id : SEL[k] === x.id;
+    var on = dev ? (BD ? bdActive(k) : ROUTE[k]) === x.id : SEL[k] === x.id;
     var b = document.createElement('button'); b.className = 'pi' + (on ? ' on' : ''); b.textContent = x.name;
-    b.onclick = function(){ if (dev) setRoute(k, x.id); else selectConfig(x, k); }; l.appendChild(b);
+    b.onclick = function(){ if (dev && BD){ closePk(); putBd(k, 'output', {id:x.id}); } else if (dev) setRoute(k, x.id); else selectConfig(x, k); }; l.appendChild(b);
     var L = String(x.name).charAt(0).toUpperCase(); if (!/[A-Z]/.test(L)) L = '#';
     if (!first[L]) first[L] = b;
     if (on) active = b;
   });
+  if (dev && BD){
+    var g = document.createElement('button'); g.className = 'pi add'; g.textContent = 'Gérer'; g.onclick = function(){ openMng(pkDev); }; l.appendChild(g);
+  }
   if (!dev && list.length > 24){
     Object.keys(first).sort().forEach(function(L){
       var kb = document.createElement('button'); kb.textContent = L;
@@ -672,6 +741,7 @@ function pollHs(){
 pollHs(); setInterval(pollHs, 3000);
 checkBridge();
 loadDevs().then(loadRoute); setInterval(loadRoute,4000);
+loadBd(); setInterval(loadBd,4000);
 loadSel(); setInterval(loadSel,3000);
 </script>
 </body>

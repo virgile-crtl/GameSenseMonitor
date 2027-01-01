@@ -22,6 +22,8 @@ header h1 { font: 700 20px var(--mono); letter-spacing: .3em; }
 .status { display: flex; align-items: center; gap: 8px; color: var(--ok); font-size: 14px; }
 .status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
 .status.error { color: var(--red); }
+#auto-switch-warning { display: none; color: var(--red); font-size: 14px; }
+#auto-switch-warning.show { display: block; }
 #mixer { flex: 1; min-height: 0; display: flex; gap: 14px; }
 .channel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px;
   border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
@@ -69,28 +71,43 @@ header h1 { font: 700 20px var(--mono); letter-spacing: .3em; }
   border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: var(--text); font-size: 16px; text-align: left; }
 .option.active { border-color: var(--c); color: var(--c); }
 .option.active::after { content: "✓"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); }
+.option.action { padding-right: 16px; text-align: center; color: var(--muted); }
+#menu-options h3 { margin-top: 12px; }
+.device { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.device .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.device.absent .name { color: var(--muted); }
+.device button { min-width: 48px; min-height: 48px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--field); color: var(--text); font-size: 15px; }
+.device button:disabled { opacity: .3; }
 </style>
 </head>
 <body>
-<header><h1>SONAR</h1><span id="status" class="status"><i></i><span id="status-text">Connecté</span></span></header>
+<header><h1>SONAR</h1><span id="status" class="status"><i></i><span id="status-text">Connecté</span></span>
+  <span id="auto-switch-warning">Désactive la bascule auto dans Sonar (Device Manager)</span></header>
 <main id="mixer"></main>
 <div id="menu"><div id="menu-box"><h3 id="menu-title"></h3><div id="menu-options"></div></div></div>
 <script>
 const CHANNELS = [
-  { key: "game", route: "game", label: "Game", color: "#3ddc84" },
-  { key: "chatRender", route: "chat", label: "Chat", color: "#4da3ff" },
-  { key: "media", route: "media", label: "Média", color: "#ff4d6d" },
-  { key: "aux", route: "aux", label: "Aux", color: "#a78bfa" },
+  { key: "game", label: "Game", color: "#3ddc84" },
+  { key: "chatRender", label: "Chat", color: "#4da3ff" },
+  { key: "media", label: "Média", color: "#ff4d6d" },
+  { key: "aux", label: "Aux", color: "#a78bfa" },
+  { key: "chatCapture", label: "Mic", color: "#ff9a1f", isInput: true },
 ];
 const SEND_INTERVAL_MS = 100;
 const ACTION_ERROR_MS = 3000;
 const ICON_HEADPHONES = '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h2v-8H5v-1a7 7 0 0 1 14 0v1h-2v8h2a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9z"/></svg>';
+const ICON_MIC = '<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.1a7 7 0 0 0 6-6.9z"/></svg>';
 const menu = document.getElementById("menu");
 const failing = new Set();
 let actionErrorUntil = 0;
+let switchingEnabled = false;
+let sonarAutoSwitch = false;
+let showAbsent = false;
+let savingList = false;
 
-async function api(method, path) {
-  const response = await fetch(path, { method });
+async function api(method, path, data) {
+  const response = await fetch(path, { method, body: data && JSON.stringify(data) });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return method === "GET" ? response.json() : null;
 }
@@ -114,7 +131,7 @@ function buildChannel(channel) {
   el.style.setProperty("--c", channel.color);
   el.innerHTML = `<h2></h2>
     <button class="select preset"><span class="label"></span></button>
-    <button class="select output">${ICON_HEADPHONES}<span class="label"></span></button>
+    <button class="select output">${channel.isInput ? ICON_MIC : ICON_HEADPHONES}<span class="label"></span></button>
     <div class="slider">
       <div class="scale"><span>100</span><span>75</span><span>50</span><span>25</span><span>5</span></div>
       <div class="track"><div class="fill"></div><div class="thumb"></div></div>
@@ -128,7 +145,7 @@ function buildChannel(channel) {
   channel.dragging = false;
   channel.lastChange = 0;
   el.querySelector(".preset").onclick = () => openPresetMenu(channel);
-  el.querySelector(".output").onclick = () => openOutputMenu(channel);
+  el.querySelector(".output").onclick = () => openDeviceMenu(channel);
   el.querySelector(".mute").onclick = () => toggleMute(channel);
   bindSlider(channel, el.querySelector(".track"));
   for (const mark of el.querySelectorAll(".scale span")) {
@@ -219,19 +236,19 @@ async function refreshPresets() {
   }
 }
 
-async function loadOutputDevices() {
-  const devices = await api("GET", "/audioDevices");
-  return devices.filter((d) => d.dataFlow === "render" && !d.isVad && d.role === "none");
-}
-
-async function refreshOutputs() {
-  const [redirections, devices] = await Promise.all([api("GET", "/classicRedirections"), loadOutputDevices()]);
+async function refreshDevices() {
+  const state = await api("GET", "/bridge/devices");
+  switchingEnabled = state.enabled;
+  sonarAutoSwitch = state.sonarAutoSwitch;
+  document.getElementById("auto-switch-warning").classList.toggle("show", switchingEnabled && sonarAutoSwitch);
   for (const channel of CHANNELS) {
-    const redirection = redirections.find((r) => r.id === channel.route);
-    const device = redirection && devices.find((d) => d.id === redirection.deviceId);
-    channel.deviceId = device ? device.id : null;
+    const { manual, current, devices } = state.channels[channel.key];
+    channel.devices = devices;
+    channel.manual = manual;
+    channel.deviceId = current;
+    const device = devices.find((d) => d.id === current);
     const button = channel.el.querySelector(".output");
-    button.querySelector(".label").textContent = device ? device.friendlyName : "Sélectionner un périphérique";
+    button.querySelector(".label").textContent = device ? device.name : "Sélectionner un périphérique";
     button.classList.toggle("empty", !device);
   }
 }
@@ -254,6 +271,14 @@ function openMenu(channel, title, options, activeId, choose) {
   menu.classList.add("show");
 }
 
+function addAction(text, onclick) {
+  const button = document.createElement("button");
+  button.className = "option action";
+  button.textContent = text;
+  button.onclick = onclick;
+  document.getElementById("menu-options").appendChild(button);
+}
+
 async function openPresetMenu(channel) {
   try {
     const presets = await api("GET", `/presets/${channel.key}`);
@@ -267,17 +292,104 @@ async function openPresetMenu(channel) {
   }
 }
 
-async function openOutputMenu(channel) {
+async function openDeviceMenu(channel) {
   try {
-    const devices = await loadOutputDevices();
-    const options = devices.map((d) => ({ id: d.id, name: d.friendlyName }));
-    openMenu(channel, `Sortie · ${channel.label}`, options, channel.deviceId, async (id) => {
-      await api("PUT", `/classicRedirections/${channel.route}/deviceId/${encodeURIComponent(id)}`);
-      await refreshOutputs();
+    await refreshDevices();
+  } catch {
+    return reportActionError();
+  }
+  const choices = channel.devices.filter((d) => d.available && !d.excluded);
+  const automatic = { id: null, name: choices.length ? `Automatique (${choices[0].name})` : "Automatique" };
+  const activeId = channel.manual || !switchingEnabled || sonarAutoSwitch ? channel.deviceId : null;
+  const options = switchingEnabled ? [automatic, ...choices] : choices;
+  openMenu(channel, `${channel.isInput ? "Entrée" : "Sortie"} · ${channel.label}`, options, activeId, async (id) => {
+    await api("PUT", `/bridge/devices/${channel.key}/output`, { id });
+    await refreshDevices();
+  });
+  addAction("Gérer", () => renderDeviceManager(channel));
+}
+
+function renderDeviceManager(channel) {
+  const box = document.getElementById("menu-box");
+  const scrollTop = box.scrollTop;
+  const list = document.getElementById("menu-options");
+  const visible = channel.devices.filter((d) => showAbsent || d.available);
+  const included = visible.filter((d) => !d.excluded);
+  const excluded = visible.filter((d) => d.excluded);
+  document.getElementById("menu-title").textContent = `Gérer · ${channel.label}`;
+  list.replaceChildren();
+  included.forEach((device, i) => addDeviceRow(list, device, [
+    ["↑", "Monter", included[i - 1] && (() => moveDevice(channel, device, included[i - 1]))],
+    ["↓", "Descendre", included[i + 1] && (() => moveDevice(channel, device, included[i + 1]))],
+    ["Exclure", "Exclure", () => excludeDevice(channel, device)],
+  ]));
+  if (excluded.length) {
+    const title = document.createElement("h3");
+    title.textContent = "Exclus";
+    list.appendChild(title);
+  }
+  excluded.forEach((device) => addDeviceRow(list, device, [["Remettre", "Remettre", () => includeDevice(channel, device)]]));
+  addAction(showAbsent ? "Masquer les absents" : "Afficher les absents", () => {
+    showAbsent = !showAbsent;
+    renderDeviceManager(channel);
+  });
+  addAction("Retour", () => openDeviceMenu(channel));
+  box.scrollTop = scrollTop;
+}
+
+function addDeviceRow(list, device, actions) {
+  const row = document.createElement("div");
+  row.className = "device" + (device.available ? "" : " absent");
+  const name = document.createElement("span");
+  name.className = "name";
+  name.textContent = device.name;
+  row.appendChild(name);
+  for (const [text, label, onclick] of actions) {
+    const button = document.createElement("button");
+    button.textContent = text;
+    button.ariaLabel = `${label} ${device.name}`;
+    button.disabled = !onclick;
+    button.onclick = onclick || null;
+    row.appendChild(button);
+  }
+  list.appendChild(row);
+}
+
+function moveDevice(channel, device, neighbor) {
+  const devices = [...channel.devices];
+  // By id: the list is reloaded regularly, so the displayed objects may no longer be in it
+  const from = devices.findIndex((d) => d.id === device.id);
+  const to = devices.findIndex((d) => d.id === neighbor.id);
+  if (from < 0 || to < 0) return renderDeviceManager(channel);
+  devices.splice(from, 1);
+  devices.splice(to, 0, device);
+  saveDevices(channel, devices);
+}
+
+function excludeDevice(channel, device) {
+  saveDevices(channel, channel.devices.map((d) => d.id === device.id ? { ...d, excluded: true } : d));
+}
+
+function includeDevice(channel, device) {
+  // Last, so that the sound does not switch to it right away
+  saveDevices(channel, [...channel.devices.filter((d) => d.id !== device.id), { ...device, excluded: false }]);
+}
+
+async function saveDevices(channel, devices) {
+  if (savingList) return;
+  savingList = true;
+  try {
+    await api("PUT", `/bridge/devices/${channel.key}/list`, {
+      order: devices.map((d) => d.id),
+      excluded: devices.filter((d) => d.excluded).map((d) => d.id),
     });
   } catch {
     reportActionError();
   }
+  // Also after an error: the list may have changed since it was displayed
+  await refreshDevices().catch(reportActionError);
+  savingList = false;
+  if (menu.classList.contains("show")) renderDeviceManager(channel);
 }
 
 // Waits for each answer before scheduling the next one, so requests never pile up when Sonar is slow
@@ -299,7 +411,7 @@ menu.onclick = (event) => { if (event.target === menu) menu.classList.remove("sh
 CHANNELS.forEach(buildChannel);
 every(1000, refreshVolumes);
 every(3000, refreshPresets);
-every(4000, refreshOutputs);
+every(4000, refreshDevices);
 </script>
 </body>
 </html>
