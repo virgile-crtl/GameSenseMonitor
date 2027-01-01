@@ -4,8 +4,9 @@ from utils import get_resource_path
 from popUp import Popup
 from sonarServer import is_sonar_switching
 from updater import get_available_update, download_installer
+from firewall import PHONEBOX_EXE, open_sonar, close_sonar, open_phonebox
 from startupTask import create_startup_task, delete_startup_task
-import subprocess, threading, time, webbrowser
+import ipaddress, os, subprocess, threading, time, webbrowser
 
 UPDATE_CHECK_INTERVAL = 6 * 60 * 60
 
@@ -59,6 +60,10 @@ class Setting:
                 MenuItem('Disabled', self.set_sonar_screen("off"), checked=self.get_sonar_screen("off"), radio=True),
                 MenuItem('Local', self.set_sonar_screen("local"), checked=self.get_sonar_screen("local"), radio=True),
                 MenuItem('Local network', self.set_sonar_screen("network"), checked=self.get_sonar_screen("network"), radio=True)
+            )),
+            MenuItem('IP filtering', Menu(
+                MenuItem('Sonar screen', self.run_in_thread(self.set_sonar_ips)),
+                MenuItem('PhoneBox', self.run_in_thread(self.set_phonebox_ips), visible=os.path.exists(PHONEBOX_EXE))
             )),
             MenuItem('Device switching', Menu(
                 MenuItem('Enabled', self.set_device_switching(True), checked=self.get_device_switching(True), radio=True),
@@ -118,9 +123,53 @@ class Setting:
 
     def set_sonar_screen(self, value):
         def inner(icon, item):
+                if value == "network":
+                    return self.enable_network()
+                close_sonar()
                 self.infos["sonar_screen"] = value
                 return self.infos["sonar_screen"]
         return inner
+
+    def enable_network(self):
+        if self.apply_rule(open_sonar, self.infos["sonar_allowed_ips"], self.infos["sonar_ui_port"]):
+            self.infos["sonar_screen"] = "network"
+
+    def run_in_thread(self, action):
+        # A dialog opened from the tray thread would block the icon
+        def inner(icon, item):
+            threading.Thread(target=action, daemon=True).start()
+        return inner
+
+    def set_sonar_ips(self):
+        ips = self.ask_ips("Sonar screen", "sonar_allowed_ips")
+        # Outside Local network, the port stays closed: the list is only saved
+        if ips is not None and (self.infos["sonar_screen"] != "network" or
+                self.apply_rule(open_sonar, ips, self.infos["sonar_ui_port"])):
+            self.infos["sonar_allowed_ips"] = ips
+
+    def set_phonebox_ips(self):
+        ips = self.ask_ips("PhoneBox", "phonebox_allowed_ips")
+        if ips is not None and self.apply_rule(open_phonebox, ips):
+            self.infos["phonebox_allowed_ips"] = ips
+
+    def ask_ips(self, target, key):
+        answer = Popup().ask_device_ips(target, ", ".join(self.infos[key]))
+        if not answer:
+            # None: cancelled, empty text: no filtering by IP
+            return None if answer is None else []
+        try:
+            return [str(ipaddress.IPv4Address(ip.strip())) for ip in answer.split(",")]
+        except ValueError as e:
+            Popup().error("Invalid IP address.", f"{e}")
+            return None
+
+    def apply_rule(self, open_rule, *args):
+        try:
+            open_rule(*args)
+            return True
+        except (OSError, subprocess.CalledProcessError) as e:
+            Popup().error("Error while creating the firewall rule.", f"{e}")
+            return False
 
     def get_sonar_screen(self, value):
         def inner(item):

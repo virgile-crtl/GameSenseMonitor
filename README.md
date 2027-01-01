@@ -31,24 +31,20 @@ and restart the app. Your settings are kept.
 ## 🎛️ Sonar screen
 
 GameSenseMonitor can serve a touch page to control SteelSeries Sonar (volumes, mutes, devices, presets) on a second screen.
-Choose who can reach the pages in the tray menu: **Sonar screen → Local** (this PC only) or **Local network** (this PC and the network).
+Choose who can reach the pages in the tray menu: **Sonar screen → Local** (this PC only) or **Local network** (this PC and the devices you allow).
 Several screens can be used at the same time.
 
 - **Corsair Xeneon Edge**: display `http://127.0.0.1:8767/xeneon` in a Xeneon Edge widget.
-- **PhoneBox**: choose **Local network**, add a web page widget with the URL `http://<PC IP>:8767/phonebox`, then set its **Widget appearance** to **Content only** so the rounded corners stay transparent. The page is then reachable from the network: open the port for your tablet only (administrator PowerShell):
-
-  ```powershell
-  New-NetFirewallRule -DisplayName "GameSenseMonitor Sonar" -Direction Inbound -Protocol TCP -LocalPort 8767 -RemoteAddress <tablet IP> -Action Allow
-  ```
+- **PhoneBox**: choose **Local network**, add a web page widget with the URL `http://<PC IP>:8767/phonebox`, then set its **Widget appearance** to **Content only** so the background stays transparent.
 
   For a small widget, use `http://<PC IP>:8767/phonebox-compact` instead: volumes, mutes and Game preset only.
 
-  Windows may also ask whether to allow GameSenseMonitor on networks. Whatever you answer, that prompt creates rules for the whole
-  program (Allow on every port, or Block) that override the rule above. Disable them:
+  GameSenseMonitor creates the Windows firewall rule. By default, every device of your local network is allowed, only if Windows
+  considers this network **private**. To allow only some devices, enter their IP addresses, separated by commas, in
+  **IP filtering → Sonar screen**, and give them fixed IP addresses in your router.
 
-  ```powershell
-  Get-NetFirewallApplicationFilter -Program "*\GameSenseMonitor.exe" | Get-NetFirewallRule | Disable-NetFirewallRule
-  ```
+  **IP filtering → PhoneBox** does the same for the PhoneBox app itself, with a Windows firewall rule only. It replaces all the
+  existing firewall rules of PhoneBox.
 
 - **PhoneBox over USB**: **Local** is enough, with no firewall rule. Run this each time the tablet is plugged in (USB debugging
   enabled), then use `http://127.0.0.1:8767/phonebox` or `http://127.0.0.1:8767/phonebox-compact`:
@@ -57,8 +53,7 @@ Several screens can be used at the same time.
   adb reverse tcp:8767 tcp:8767
   ```
 
-> ⚠️ In **Local network** mode, the firewall rule is the only protection. Without it, anyone on your network can control Sonar.
-> Unlike PhoneBox itself (TLS + pairing key), the connection is neither encrypted nor authenticated.
+> ⚠️ In **Local network** mode, devices are only recognized by their IP address, and the connection is not encrypted.
 
 ### Device order
 
@@ -78,7 +73,7 @@ to change the lists from this PC, even when **Sonar screen** is **Disabled**.
 The lists are imported from Sonar at the first start, then saved in `assets/config/deviceLists.json`.
 
 The port can be changed with `sonar_ui_port` in `assets/config/userConfig.json` (created the first time you change a
-setting in the tray menu): restart the app, then use the new port in the widget URL and the firewall rule.
+setting in the tray menu): restart the app, click **Local network** again, then use the new port in the widget URL.
 
 ---
 

@@ -30,7 +30,7 @@ def main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar, de
             # A target whose port was taken is only retried once the user picks another one
             if screen != failed_screen:
                 try:
-                    sonar.apply(screen)
+                    sonar.apply(screen, infos["sonar_allowed_ips"])
                     failed_screen = None
                 except OSError as e:
                     failed_screen = screen

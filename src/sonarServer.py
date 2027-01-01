@@ -201,6 +201,12 @@ class SonarRequestHandler(BaseHTTPRequestHandler):
 class SonarHTTPServer(ThreadingHTTPServer):
     # On Windows, SO_REUSEADDR lets another process share the port: fail instead if it is taken
     allow_reuse_address = False
+    allowed_ips = ()
+
+    def verify_request(self, request, client_address):
+        if not self.allowed_ips:
+            return ipaddress.ip_address(client_address[0]).is_private
+        return client_address[0] == "127.0.0.1" or client_address[0] in self.allowed_ips
 
 
 class SonarServer:
@@ -210,15 +216,18 @@ class SonarServer:
         self.port = port
         self.server = None
         self.screen = None
+        self.allowed_ips = None
 
-    def apply(self, screen):
-        if screen == self.screen:
+    def apply(self, screen, allowed_ips):
+        if screen == self.screen and allowed_ips == self.allowed_ips:
             return
         self.stop()
         SonarRequestHandler.screen = screen
         self.server = SonarHTTPServer((LISTEN_ADDRESSES[screen], self.port), SonarRequestHandler)
+        self.server.allowed_ips = allowed_ips
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.screen = screen
+        self.allowed_ips = allowed_ips
 
     def stop(self):
         if self.server:

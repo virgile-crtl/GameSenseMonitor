@@ -93,6 +93,8 @@
         "gpu_sensor": "GPU Hot Spot",
         "device_switching": false,
         "sonar_screen": "off",
+        "sonar_allowed_ips": [],
+        "phonebox_allowed_ips": [],
         "sonar_ui_port": 8767
     }
 }
