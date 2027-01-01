@@ -9,7 +9,7 @@ LISTEN_ADDRESSES = {"local": "127.0.0.1", "network": "0.0.0.0"}
 MAX_BODY_SIZE = 1048576
 TIMEOUT = 5
 PAGES = {
-    "/xeneon": get_resource_path("assets\\web\\sonar-widget.html"),
+    "/xeneon": get_resource_path("assets\\web\\sonar-xeneon.html"),
     "/phonebox": get_resource_path("assets\\web\\sonar-phonebox.html"),
     "/phonebox-compact": get_resource_path("assets\\web\\sonar-phonebox-compact.html"),
 }
