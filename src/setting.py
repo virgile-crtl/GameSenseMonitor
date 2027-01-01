@@ -24,7 +24,7 @@ class Setting:
                 MenuItem('Enabled', self.set_headset_enabled(True), checked=self.get_headset_enabled(True), radio=True),
                 MenuItem('Disabled', self.set_headset_enabled(False), checked=self.get_headset_enabled(False), radio=True),
                 Menu.SEPARATOR,
-                MenuItem('Choose the event to send.',Menu(
+                MenuItem('Choose the event to send',Menu(
                     MenuItem('All monitoring info', self.set_current_event("ALL_MONITOR_INFO"), checked=self.get_current_event("ALL_MONITOR_INFO"), radio=True),
                     MenuItem('Hour and monitoring info', self.set_current_event("HOUR_TEMP_INFO"), checked=self.get_current_event("HOUR_TEMP_INFO"), radio=True)
                 )),
@@ -48,7 +48,7 @@ class Setting:
                     MenuItem('5s', self.set_display_vol_time(5), checked=self.get_display_vol_time(5), radio=True),
                     MenuItem('10s', self.set_display_vol_time(10), checked=self.get_display_vol_time(10), radio=True),
                     MenuItem('15s', self.set_display_vol_time(15), checked=self.get_display_vol_time(15), radio=True),
-                    MenuItem('never', self.set_display_vol_time(0), checked=self.get_display_vol_time(0), radio=True),
+                    MenuItem('Never', self.set_display_vol_time(0), checked=self.get_display_vol_time(0), radio=True),
 
                 )),
             )),
