@@ -54,8 +54,8 @@ class Setting:
             )),
             MenuItem('Sonar screen', Menu(
                 MenuItem('Disabled', self.set_sonar_screen("off"), checked=self.get_sonar_screen("off"), radio=True),
-                MenuItem('Xeneon', self.set_sonar_screen("xeneon"), checked=self.get_sonar_screen("xeneon"), radio=True),
-                MenuItem('PhoneBox', self.set_sonar_screen("phonebox"), checked=self.get_sonar_screen("phonebox"), radio=True)
+                MenuItem('Local', self.set_sonar_screen("local"), checked=self.get_sonar_screen("local"), radio=True),
+                MenuItem('Local network', self.set_sonar_screen("network"), checked=self.get_sonar_screen("network"), radio=True)
             )),
             MenuItem('Launch app at startup',Menu(
                 MenuItem('Yes', self.set_task_activation("Yes"), checked=self.get_task_activation("Yes"), radio=True),

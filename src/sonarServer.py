@@ -4,15 +4,15 @@ import requests
 from urllib3.exceptions import InsecureRequestWarning
 from utils import get_resource_path
 
-# Only place where the listen address is chosen: local only for Xeneon, network for PhoneBox
-LISTEN_ADDRESSES = {"xeneon": "127.0.0.1", "phonebox": "0.0.0.0"}
+# Only place where the listen address is chosen
+LISTEN_ADDRESSES = {"local": "127.0.0.1", "network": "0.0.0.0"}
 MAX_BODY_SIZE = 1048576
 TIMEOUT = 5
 PAGES = {
-    "xeneon": get_resource_path("assets\\web\\sonar-widget.html"),
-    "phonebox": get_resource_path("assets\\web\\sonar-phonebox.html"),
+    "/xeneon": get_resource_path("assets\\web\\sonar-widget.html"),
+    "/phonebox": get_resource_path("assets\\web\\sonar-phonebox.html"),
+    "/phonebox-compact": get_resource_path("assets\\web\\sonar-phonebox-compact.html"),
 }
-COMPACT_PAGE = get_resource_path("assets\\web\\sonar-phonebox-compact.html")
 PROFILES_PATH = get_resource_path("assets\\config\\profiles.json")
 EMPTY_PROFILES = b'{"active":"","profiles":[]}'
 
@@ -82,10 +82,8 @@ class SonarRequestHandler(BaseHTTPRequestHandler):
                 return self.send_body(413)
             body = self.rfile.read(length)
             path = self.path.split("?")[0]
-            if self.command == "GET" and path in ("/", "/sonar-widget.html"):
-                self.send_page(self.server.page_path)
-            elif self.command == "GET" and path == "/compact":
-                self.send_page(COMPACT_PAGE)
+            if self.command == "GET" and path in PAGES:
+                self.send_page(PAGES[path])
             elif path == "/bridge/version":
                 self.send_body(200, b'{"version":2}', "application/json")
             elif path == "/bridge/profiles":
@@ -178,7 +176,6 @@ class SonarServer:
         self.stop()
         if screen in LISTEN_ADDRESSES:
             self.server = SonarHTTPServer((LISTEN_ADDRESSES[screen], self.port), SonarRequestHandler)
-            self.server.page_path = PAGES[screen]
             threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.screen = screen
 

@@ -2,6 +2,8 @@ import json, os, sys, time
 
 # Kept out of the installer so that updates don't reset the user's settings
 USER_CONFIG = "assets\\config\\userConfig.json"
+# Values saved by versions up to 2.2.4
+OLD_SONAR_SCREENS = {"xeneon": "local", "phonebox": "network"}
 
 def get_resource_path(relative_path):
     base_path = os.path.dirname(os.path.abspath(__file__))
@@ -66,9 +68,12 @@ def load_config_files():
         if not "headset_enabled" in infos["app_config_values"]:
             raise Exception("The configuration file seems corrupted.\n"+
             "Error while getting the headset screen activation.\n")
-        if infos["app_config_values"].get("sonar_screen") not in ("off", "xeneon", "phonebox"):
+        sonar_screen = infos["app_config_values"].get("sonar_screen")
+        sonar_screen = OLD_SONAR_SCREENS.get(sonar_screen, sonar_screen)
+        if sonar_screen not in ("off", "local", "network"):
             raise Exception("The configuration file seems corrupted.\n"+
             "Error while getting the sonar screen.\n")
+        infos["app_config_values"]["sonar_screen"] = sonar_screen
         port = infos["app_config_values"].get("sonar_ui_port")
         if not isinstance(port, int) or not 1 <= port <= 65535:
             raise Exception("The configuration file seems corrupted.\n"+
