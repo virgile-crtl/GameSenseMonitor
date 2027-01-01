@@ -122,6 +122,98 @@ svg{fill:currentColor}
 .srow .pi{height:40px;min-height:0;padding:0 18px;margin:0;font-size:21px}
 .sec{flex:none;font-size:22px;color:#7b8399;margin-top:6px}
 .hl{cursor:pointer}
+.hint{position:absolute;left:455px;top:686px;font-size:17px;color:#5d6485;letter-spacing:.02em;pointer-events:none}
+.hs{display:flex;align-items:center;gap:16px;margin-left:10px;padding:10px 22px;border-radius:14px;background:#0d1020;border:1px solid #232846;font-size:18px;color:#8d94b3;line-height:1.25}
+.hs i{width:16px;height:16px;border-radius:50%;background:#555b78;flex:none}
+.hs b{display:block;font-size:24px;font-weight:600;color:#c3c8e0}
+.hs.on i{background:#2fd47a;box-shadow:0 0 12px #2fd47a}.hs.on b{color:#2fd47a}
+.hs.off i{background:#ff3b4e}.hs.off b{color:#ff6b7a}
+/* pointer cursor on everything clickable */
+.hl,.dv,.pr,.fx,.bt,button,.pi,.srow button,#lo,#li,.it.hl,#pk .ix span,#pkx{cursor:pointer}
+.tw,.th,.tr,.kn{cursor:grab}.tw:active,.kn:active{cursor:grabbing}
+.fx.na{cursor:default}
+/* cursor on mute button and its icon (children included) */
+.bt,.bt *,.fx *,.dv *,.pr *,.it.hl *,#lo *,#li *,button *{cursor:pointer}
+.fx.na,.fx.na *{cursor:default}
+/* UX: hover / press feedback */
+*{-webkit-tap-highlight-color:transparent;user-select:none}
+.bt,.dv,.pr,.fx,.it.hl,#lo,#li,.pi,.prof,.hs,.ch{transition:background .15s,border-color .15s,box-shadow .2s,color .15s,transform .1s,filter .15s}
+.ch:hover{box-shadow:0 0 30px -4px var(--c),inset 0 0 28px -12px var(--c)}
+.bt:hover{background:#141829;border-color:var(--c);box-shadow:0 0 14px -3px var(--c);color:#fff}
+.ch.mu .bt:hover{background:#3a1018;box-shadow:0 0 14px -3px #ff3b4e}
+.dv:hover{background:#1c2040;border-color:var(--c);color:#fff;box-shadow:0 0 12px -4px var(--c)}
+.pr:hover{background:#1c2040;border-color:var(--c);color:#fff;box-shadow:0 0 14px -5px var(--c);transform:translateX(-3px)}
+.fx:hover{background:#141729;color:#fff;box-shadow:0 0 16px -6px #37a4ff}
+.fx.on:hover{box-shadow:0 0 18px -4px #37a4ff}
+#lo:hover,#li:hover,.it.hl:hover{background:#12152a;border-radius:12px;color:#fff;box-shadow:0 0 16px -8px #37a4ff}
+.prof.hl:hover{filter:brightness(1.3)}
+.pi:hover{background:#1c2040;border-color:#37a4ff;color:#fff}
+.pi.on{box-shadow:0 0 14px -5px #37a4ff}
+.th{transition:transform .12s,box-shadow .15s}.tw:hover .th{transform:scale(1.1);box-shadow:0 0 14px var(--c)}
+.kn:hover .kv{filter:drop-shadow(0 0 8px #9b5cff)}
+.bt:active,.dv:active,.pr:active,.fx:active,.pi:active,.it.hl:active,#lo:active,#li:active{transform:scale(.96);filter:brightness(1.2)}
+button:focus{outline:none}
+/* natural proportions: fixed-width cluster centered (no horizontal stretching) */
+.main{justify-content:center;gap:20px}
+.ch{flex:0 0 190px}
+.mst{flex:0 0 310px}
+.left{width:330px}.right{width:540px}
+.ch .nm{font-size:23px;letter-spacing:.04em;text-transform:uppercase;margin:8px 0 6px}
+.ch .dv{font-size:15.5px;padding:4px 12px;margin:0 0 14px}
+.sw{gap:26px}
+.pc{font-size:27px}.mst .pc{font-size:40px}
+.mst .nm{margin-bottom:8px}
+.bt{width:78%}.mst .bt{width:70%}
+#app{padding:0 135px}
+.hint{left:560px}
+/* use the full surface: small margins, wider blocks, shorter header */
+#app{padding:0 22px;grid-template-rows:11.5% 1fr 12.5%}
+.main{gap:18px;padding:4px 0}
+.ch{flex:0 0 212px}.mst{flex:0 0 340px}
+.left{width:362px}.right{width:582px}
+.sw{gap:32px}
+.hint{left:455px;top:688px}
+/* v3: no header / footer / right panel: everything lives on the cards */
+#app{display:block;height:100%;padding:12px 16px}
+.main{height:100%;gap:14px;padding:0;justify-content:stretch}
+.left{width:318px;flex:none;padding:10px 22px}
+.ch{flex:1 1 0;min-width:0;padding:14px 12px 14px}
+.mst{flex:1.45 1 0}
+.ch .ic{width:62px;height:62px;margin-top:4px}
+.ch .nm{font-size:27px;margin:8px 0 8px}
+.ch .dv{font-size:17px;padding:5px 14px;margin:0 0 10px;max-width:94%}
+.prc{width:94%;margin:0 0 8px}
+.prc .pr{display:flex;align-items:center;gap:10px;height:46px;margin:0;padding:0 14px;font-size:19px;border-radius:10px}
+.prc .pr .pl{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:#7b8399;flex:none}
+.prc .pr em{flex:1;min-width:0;font-style:normal;color:#e6e9f7;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prc .pr b{color:#7b8399}
+.fxs{width:94%;display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.fxs:empty{display:none}
+.fxs .fx{padding:5px 12px;gap:10px;border-radius:10px;background:#0e1122;border:1px solid #1d2140;justify-content:flex-start}
+.fxs .fx svg{width:26px;height:26px}
+.fxs .fx span{display:flex;flex:1;justify-content:space-between;align-items:center;font-size:17px;gap:8px}
+.fxs .fx small{display:inline;font-size:15px}
+.fxs .fx.on{border-color:#37a4ff55;background:#0f1a33}
+.sw{gap:44px}
+.mt s{width:30px;height:9px}.mt{gap:4px}
+.tw{width:64px}.tr{width:12px;margin-left:-6px}
+.th{width:46px;height:32px;margin:0 0 -16px -23px}
+.pc{font-size:34px;margin:8px 0}.mst .pc{font-size:48px}
+.bt{height:56px;width:80%}.mst .bt{width:70%}
+.left .hs{margin:0 0 6px;padding:8px 14px;gap:12px;font-size:16px}
+.left .hs b{font-size:20px}
+/* v3.1: compact effect chips in one row, same height on every card so sliders line up */
+.fxs{height:46px;flex-direction:row;gap:6px;margin:0 0 10px;flex:none}
+.fxs:empty{display:flex;visibility:hidden}
+.fxs .fx{flex:1 1 0;min-width:0;justify-content:center;gap:6px;padding:0 6px;height:46px;border-radius:10px}
+.fxs .fx svg{width:24px;height:24px}
+.fxs .fx span{flex:none;display:block;font-size:16px}
+.fxs .fx small{display:none}
+.fxs .fx.on{border-color:#37a4ff;box-shadow:0 0 12px -4px #37a4ff}
+.fxs .fx:not(.on):not(.na) svg,.fxs .fx:not(.on):not(.na) span{opacity:.6}
+/* Master: knob centred in the free space */
+.mst .kn{margin:auto 0;flex:0 1 auto;width:min(86%,100%);max-height:62%;transform:translateY(4%)}
+.sw{padding-top:12px}
 </style>
 </head>
 <body>
@@ -143,33 +235,21 @@ svg{fill:currentColor}
 </defs></svg>
 <div id="stage">
 <div id="app">
- <div class="hd">
-  <div class="logo"><svg><use href="#so"/></svg><div><b>steelseries</b><br><b style="font-size:31.68px;font-weight:600;margin-left:7.68px">SONAR</b></div></div>
-  <div class="sub">AUDIO<br>FOR GAMERS<br>BY STEELSERIES</div>
-  <div class="sp"></div>
-  <div class="clock"><span id="tm">--:--</span><small id="dt"></small></div>
-  <div class="prof hl" id="hprof"><small>PROFIL SONAR</small><span id="hprof_n">—</span> &nbsp;⌄</div>
-  <div class="logo" style="margin-left:40.96px"><svg><use href="#so"/></svg><b style="font-size:25.92px">steelseries</b></div>
- </div>
+ <div style="display:none"><span id="hprof_n"></span><div id="hprof"></div><span id="tm"></span><span id="dt"></span></div>
  <div class="main">
   <div class="pn left">
+   <div class="hs" id="hs"><i></i><span>Casque<b id="hst">—</b></span></div>
    <div class="it" id="lo"><i><svg><use href="#hp"/></svg></i><div>SORTIE · <span id="lo_n">Game</span><b id="lo_d">—</b>Changer ›</div></div>
    <div class="it" id="li"><i><svg><use href="#mc"/></svg></i><div>ENTRÉE · <span id="li_n">Mic</span><b id="li_d">—</b>Changer ›</div></div>
    <div class="it son hl" id="lson"><i><svg><use href="#wv"/></svg></i><div>SONAR<b>Profil : <span id="lson_n">—</span> ›</b></div></div>
    <div class="it hl" id="lset"><i><svg><use href="#gr"/></svg></i><div style="color:#fff">Paramètres Sonar ›</div></div>
   </div>
   <div id="chs" style="display:contents"></div>
-  <div class="pn right">
+  <div class="pn right" style="display:none">
    <h4>MIXAGE ACTUEL</h4>
    <div class="mx"><div id="rows" style="flex:1"></div><div class="bars" id="bars"></div></div>
    <div class="ps"><h4>PRÉRÉGLAGES ACTIFS</h4><div id="pre"></div></div>
   </div>
- </div>
- <div class="ft">
-  <div class="ln l1"></div>
-  <div class="ftt"><svg><use href="#so"/></svg>STEELSERIES SONAR</div>
-  <div class="ln l2"></div>
-  <div class="pn sd" id="fx"></div>
  </div>
 </div>
 <div id="toast"></div>
@@ -198,7 +278,7 @@ var CH = [
  {k:'master',n:'MASTER',c:'#37a4ff',i:'so'},
  {k:'chatCapture',n:'Mic',c:'#ff9a1f',i:'mc'},{k:'aux',n:'Aux',c:'#2fe07a',i:'ax'}];
 var MIX = ['game','chatRender','media','chatCapture','aux'];
-var S = {}, busy = {}, by = {}, SEG = 16, R = 80, SW = 377;
+var S = {}, busy = {}, drag = {}, by = {}, SEG = 16, R = 80, SW = 377;
 var chs = document.getElementById('chs');
 
 function segs(n,cls){ var h=''; for(var i=0;i<n;i++) h+='<s></s>'; return h; }
@@ -211,7 +291,7 @@ CH.forEach(function(ch){
      '<circle cx="100" cy="100" r="'+R+'" fill="none" stroke="#1a1d30" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+SW+' 600" transform="rotate(135 100 100)"/>'+
      '<circle class="kv" cx="100" cy="100" r="'+R+'" fill="none" stroke="url(#kg)" stroke-width="16" stroke-linecap="round" stroke-dasharray="0 600" transform="rotate(135 100 100)"/></svg><div class="ci"><svg><use href="#sp"/></svg></div></div>'
    : '<div class="sw"><div class="mt">'+segs(SEG)+'</div><div class="tw"><div class="tr"><div class="fl"></div><div class="th"></div></div></div></div>';
-  e.innerHTML = '<svg class="ic"><use href="#'+ch.i+'"/></svg><div class="nm">'+ch.n+'</div>'+(ch.k==='master' ? '' : '<div class="dv" id="dv_'+ch.k+'">…</div>')+mid+'<div class="pc">0%</div><button class="bt"><svg><use href="#sm"/></svg></button>';
+  e.innerHTML = '<svg class="ic"><use href="#'+ch.i+'"/></svg><div class="nm">'+ch.n+'</div>'+(ch.k==='master' ? '' : '<div class="dv" id="dv_'+ch.k+'">…</div><div class="prc" id="prc_'+ch.k+'"></div><div class="fxs" id="fxs_'+ch.k+'"></div>')+mid+'<div class="pc">0%</div><button class="bt"><svg><use href="#sm"/></svg></button>';
   chs.appendChild(e); ch.el = e;
   var last = 0;
   function send(v, fin){ var n = Date.now(); if (fin || n-last>80){ last=n; put(ch.k,'Volume',v.toFixed(2)); } }
@@ -219,17 +299,27 @@ CH.forEach(function(ch){
     var kn = e.querySelector('.kn');
     function ang(ev){ var r=kn.getBoundingClientRect(), a=Math.atan2(ev.clientY-r.top-r.height/2, ev.clientX-r.left-r.width/2)*180/Math.PI;
       a=((a-135)%360+360)%360; if(a>270) a = a>315 ? 0 : 270; return a/270; }
-    kn.addEventListener('pointerdown',function(ev){ kn.setPointerCapture(ev.pointerId); busy.master=true; S.master.v=ang(ev); draw(ch); send(S.master.v); });
-    kn.addEventListener('pointermove',function(ev){ if(busy.master){ S.master.v=ang(ev); draw(ch); send(S.master.v); } });
-    kn.addEventListener('pointerup',function(ev){ send(S.master.v,true); setTimeout(function(){busy.master=false;},700); });
+    kn.addEventListener('pointerdown',function(ev){ kn.setPointerCapture(ev.pointerId); busy.master=true; drag.master=true; S.master.v=ang(ev); draw(ch); send(S.master.v); });
+    kn.addEventListener('pointermove',function(ev){ if(drag.master){ S.master.v=ang(ev); draw(ch); send(S.master.v); } });
+    kn.addEventListener('pointercancel',function(){ drag.master=false; });
+    kn.addEventListener('pointerup',function(ev){ drag.master=false; send(S.master.v,true); setTimeout(function(){busy.master=false;},700); });
   } else {
     var tr = e.querySelector('.tr');
     function val(ev){ var r=tr.getBoundingClientRect(); return Math.max(0,Math.min(1,1-(ev.clientY-r.top)/r.height)); }
     var tw = e.querySelector('.tw');
-    tw.addEventListener('pointerdown',function(ev){ tw.setPointerCapture(ev.pointerId); busy[ch.k]=true; S[ch.k].v=val(ev); draw(ch); send(S[ch.k].v); });
-    tw.addEventListener('pointermove',function(ev){ if(busy[ch.k]){ S[ch.k].v=val(ev); draw(ch); send(S[ch.k].v); } });
-    tw.addEventListener('pointerup',function(ev){ send(S[ch.k].v,true); setTimeout(function(){busy[ch.k]=false;},700); });
+    tw.addEventListener('pointerdown',function(ev){ tw.setPointerCapture(ev.pointerId); busy[ch.k]=true; drag[ch.k]=true; S[ch.k].v=val(ev); draw(ch); send(S[ch.k].v); });
+    tw.addEventListener('pointermove',function(ev){ if(drag[ch.k]){ S[ch.k].v=val(ev); draw(ch); send(S[ch.k].v); } });
+    tw.addEventListener('pointercancel',function(){ drag[ch.k]=false; });
+    tw.addEventListener('pointerup',function(ev){ drag[ch.k]=false; send(S[ch.k].v,true); setTimeout(function(){busy[ch.k]=false;},700); });
   }
+  var wT = 0;  // mouse wheel over a channel card: up = louder, down = quieter (5% per notch)
+  e.addEventListener('wheel',function(ev){
+    ev.preventDefault();
+    var d = ev.deltaY < 0 ? 0.05 : ev.deltaY > 0 ? -0.05 : 0; if (!d) return;
+    var v = Math.round(Math.max(0, Math.min(1, S[ch.k].v + d)) * 100) / 100;
+    S[ch.k].v = v; busy[ch.k] = true; draw(ch); send(v);
+    clearTimeout(wT); wT = setTimeout(function(){ send(S[ch.k].v, true); setTimeout(function(){ busy[ch.k] = false; }, 700); }, 200);
+  },{passive:false});
   e.querySelector('.bt').addEventListener('click',function(){ S[ch.k].m=!S[ch.k].m; draw(ch); put(ch.k,'Mute',S[ch.k].m); });
 });
 
@@ -243,9 +333,9 @@ var PCH = [['game','Game','#3b8cff'],['chatRender','Chat','#9b5cff'],['media','M
 var PRE = {}, SELCFG = {}, SEL = {}, SELN = {}, pkDev = null, pkScrolled = false, pre = document.getElementById('pre'), pk = document.getElementById('pk');
 PCH.forEach(function(c){
   var d = document.createElement('div'); d.className = 'pr'; d.style.setProperty('--c', c[2]);
-  d.innerHTML = '<u></u><span class="pnm">' + c[1] + '</span><em id="pv_' + c[0] + '">…</em><b>›</b>';
+  d.innerHTML = '<span class="pl">Mode</span><em id="pv_' + c[0] + '">…</em><b>›</b>';
   d.onclick = function(){ openPk(c); };
-  pre.appendChild(d);
+  document.getElementById('prc_' + c[0]).appendChild(d);
 });
 var toastT = 0;
 function toast(msg, ms, ok){ var t = document.getElementById('toast'); t.className = ok ? 'ok' : ''; t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ t.style.display = 'none'; }, ms || 4000); }
@@ -464,16 +554,16 @@ var FX = [
   {id:'sur', dev:'game', icon:'sp', label:'Son surround',
     get:function(d){ return !!d.virtualSurroundState; }, set:function(d,v){ d.virtualSurroundState = v; }, has:function(d){ return 'virtualSurroundState' in d; }},
   {id:'eq', dev:'game', icon:'wv', label:'Égaliseur', e:eff('parametricEQ')},
-  {id:'nc', dev:'chatCapture', icon:'mc', label:'Annulation de bruit', e:eff('noiseCancelingState')},
-  {id:'nr', dev:'chatCapture', icon:'nr', label:'Réduction de bruit', e:eff('noiseReductionState')},
-  {id:'vs', dev:'chatCapture', icon:'vs', label:'Stabilisateur de volume', e:eff('volumeStabilizerState')}
+  {id:'nc', dev:'chatCapture', icon:'mc', label:'Annulation IA', e:eff('noiseCancelingState')},
+  {id:'nr', dev:'chatCapture', icon:'nr', label:'Réduction bruit', e:eff('noiseReductionState')},
+  {id:'vs', dev:'chatCapture', icon:'vs', label:'Stabilisateur', e:eff('volumeStabilizerState')}
 ];
 FX.forEach(function(f){
   var m = f.e || f; f.get = m.get; f.set = m.set; f.has = m.has;
   var d = document.createElement('div'); d.className = 'fx na'; d.id = 'fx_' + f.id;
-  d.innerHTML = '<svg><use href="#' + f.icon + '"/></svg><span>' + f.label + '<small>—</small></span>';
+  d.innerHTML = '<svg><use href="#' + f.icon + '"/></svg><span>' + ({sur:'Surround',eq:'EQ',nc:'IA',nr:'Bruit',vs:'Stabil.'})[f.id] + '<small>—</small></span>'; d.title = f.label;
   d.onclick = function(){ toggleFx(f); };
-  document.getElementById('fx').appendChild(d);
+  document.getElementById('fxs_' + f.dev).appendChild(d);
 });
 function showFx(){
   FX.forEach(function(f){
@@ -481,6 +571,7 @@ function showFx(){
     var ok = !!(c && c.data && f.has(c.data)), on = ok && f.get(c.data);
     e.classList.toggle('na', !ok); e.classList.toggle('on', on);
     e.querySelector('small').textContent = !ok ? '—' : (on ? 'Activé' : 'Désactivé');
+    e.title = f.label + ' : ' + (!ok ? 'indisponible' : (on ? 'activé' : 'désactivé'));
   });
 }
 function toggleFx(f){
@@ -571,6 +662,14 @@ document.getElementById('li').onclick = function(){ openDv(pcOf('chatCapture'));
 document.getElementById('hprof').onclick = openProf;
 document.getElementById('lson').onclick = openProf;
 document.getElementById('lset').onclick = openSet;
+function pollHs(){
+  getJ('/bridge/headset').then(function(j){
+    var e = document.getElementById('hs'), t = document.getElementById('hst');
+    if (!j || !j.found){ e.className = 'hs'; t.textContent = 'Introuvable'; return; }
+    e.className = 'hs ' + (j.connected ? 'on' : 'off'); t.textContent = j.connected ? 'Allumé · connecté' : 'Éteint · non connecté';
+  }).catch(function(){ document.getElementById('hs').className = 'hs'; document.getElementById('hst').textContent = 'Relancer le pont'; });
+}
+pollHs(); setInterval(pollHs, 3000);
 checkBridge();
 loadDevs().then(loadRoute); setInterval(loadRoute,4000);
 loadSel(); setInterval(loadSel,3000);
