@@ -29,7 +29,7 @@ def main_loop(controller, data, gameSense, menu, popUp, infos, config, sonar):
                     registered = True
                 try:
                     gameSense.send_event(controller.get_info_to_send(
-                    data.get_all_info(), infos["current_event"]))
+                    data.get_all_info(infos), infos["current_event"]))
                 except Exception as e:
                     error_count = error_count + 1
                     time.sleep(infos["refresh_rate"])
@@ -58,6 +58,9 @@ def main():
         popUp = Popup()
         config = load_config_files()
         data = Data()
+        config_values = config["app_config_values"]
+        config_values["cpu"] = data.get_device(data.cpus, config_values["cpu"])
+        config_values["gpu"] = data.get_device(data.gpus, config_values["gpu"])
         gameSense = GameSense()
         controller = Controller(config)
         sonar = SonarServer(config["app_config_values"]["sonar_ui_port"])
@@ -71,7 +74,8 @@ def main():
         try:
             infos = manager.dict(config["app_config_values"])
             update = manager.dict()
-            menu = multiprocessing.Process(target=Setting, args=(infos, update))
+            menu = multiprocessing.Process(target=Setting,
+                args=(infos, update, data.get_sensor_names(data.cpus), data.get_sensor_names(data.gpus)))
             menu.daemon = True
             menu.start()
         except Exception as e:

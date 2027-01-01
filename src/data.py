@@ -18,11 +18,16 @@ class Data:
             self.computer.IsGpuEnabled = True
             self.computer.IsCpuEnabled = True
             self.computer.Open()
+            self.cpus = {}
+            self.gpus = {}
             for hardware in self.computer.Hardware:
+                # Some integrated GPUs have no temperature sensor
+                if not self.get_temp_sensors(hardware):
+                    continue
                 if hardware.HardwareType.ToString().find("Cpu") != -1:
-                    self.cpu = hardware
-                if hardware.HardwareType.ToString().find("GpuNvidia") != -1:
-                    self.gpu = hardware
+                    self.cpus[hardware.Name] = hardware
+                if hardware.HardwareType.ToString().find("Gpu") != -1:
+                    self.gpus[hardware.Name] = hardware
         except Exception as e:
             my_e = type(e)(f"Error accessing monitoring data.\n{e}")
             raise my_e from e
@@ -33,23 +38,31 @@ class Data:
         except Exception as e:
             return "N/A"
 
-    def get_cpu_temp(self):
-        try:
-            self.cpu.Update()
-            for sensor in self.cpu.Sensors:
-                if sensor.Name.find("Package") != -1 and sensor.SensorType.ToString().find("Temperature") != -1:
-                    return str(int(sensor.Value)) + "°C"
-        except Exception as e:
-            return "N/A"
+    def get_temp_sensors(self, hardware):
+        hardware.Update()
+        return [
+            sensor for sensor in hardware.Sensors
+            if sensor.SensorType.ToString() == "Temperature" and "Distance to TjMax" not in sensor.Name
+        ]
 
-    def get_gpu_temp(self):
+    def get_sensor_names(self, devices):
+        return {
+            name: [sensor.Name for sensor in self.get_temp_sensors(hardware)]
+            for name, hardware in devices.items()
+        }
+
+    def get_device(self, devices, saved):
+        # By default, the last one read
+        return saved if saved in devices else list(devices or [""])[-1]
+
+    def get_temp(self, devices, device, sensor_name):
         try:
-            self.gpu.Update()
-            for sensor in self.gpu.Sensors:
-                if sensor.Name.find("Hot Spot") != -1:
+            for sensor in self.get_temp_sensors(devices[device]):
+                if sensor.Name == sensor_name:
                     return str(int(sensor.Value)) + "°C"
         except Exception as e:
-            return "N/A"
+            pass
+        return "N/A"
 
     def get_ram_usage(self):
         try:
@@ -57,10 +70,10 @@ class Data:
         except Exception as e:
             return "N/A"
 
-    def get_all_info(self):
+    def get_all_info(self, infos):
         return {
-            "cpu_temp": self.get_cpu_temp(),
-            "gpu_temp": self.get_gpu_temp(),
+            "cpu_temp": self.get_temp(self.cpus, infos["cpu"], infos["cpu_sensor"]),
+            "gpu_temp": self.get_temp(self.gpus, infos["gpu"], infos["gpu_sensor"]),
             "ram_usage": self.get_ram_usage(),
             "hour": self.get_hour()
         }

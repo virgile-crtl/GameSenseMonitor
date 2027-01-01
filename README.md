@@ -10,6 +10,7 @@ A Python application that displays monitoring information on the **SteelSeries A
 ## ✨ Features
 
 - Displays temperature data for **CPU**, **GPU**, **RAM**, and more.
+- Choose the CPU, the GPU and their temperature sensor in the tray menu: **Headset screen → CPU / GPU**.
 - Customizable display on the headset screen via the GameSense SDK.
 - Lightweight and runs in the background.
 - Built using [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor).

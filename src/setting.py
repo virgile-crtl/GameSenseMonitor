@@ -10,7 +10,7 @@ UPDATE_CHECK_INTERVAL = 6 * 60 * 60
 
 class Setting:
 
-    def __init__(self, infos, update):
+    def __init__(self, infos, update, cpus, gpus):
         self.infos = infos
         self.update = update
         self.available_update = None
@@ -28,6 +28,8 @@ class Setting:
                     MenuItem('All monitoring info', self.set_current_event("ALL_MONITOR_INFO"), checked=self.get_current_event("ALL_MONITOR_INFO"), radio=True),
                     MenuItem('Hour and monitoring info', self.set_current_event("HOUR_TEMP_INFO"), checked=self.get_current_event("HOUR_TEMP_INFO"), radio=True)
                 )),
+                self.get_device_menu('CPU', "cpu", cpus),
+                self.get_device_menu('GPU', "gpu", gpus),
                 MenuItem('Refresh rate',Menu(
                     MenuItem('1s', self.set_refresh_rate(1), checked=self.get_refresh_rate(1), radio=True),
                     MenuItem('2s', self.set_refresh_rate(2), checked=self.get_refresh_rate(2), radio=True),
@@ -127,6 +129,25 @@ class Setting:
     def get_current_event(self, value):
         def inner(item):
                 return self.infos["current_event"] == value
+        return inner
+
+    def get_device_menu(self, title, key, devices):
+        return MenuItem(title, Menu(*[
+            MenuItem(device, Menu(*[
+                MenuItem(sensor, self.set_sensor(key, device, sensor), checked=self.get_sensor(key, device, sensor), radio=True)
+                for sensor in sensors
+            ]))
+            for device, sensors in devices.items()
+        ]), visible=bool(devices))
+
+    def set_sensor(self, key, device, sensor):
+        def inner(icon, item):
+                self.infos.update({key: device, f"{key}_sensor": sensor})
+        return inner
+
+    def get_sensor(self, key, device, sensor):
+        def inner(item):
+                return self.infos[key] == device and self.infos[f"{key}_sensor"] == sensor
         return inner
 
     def set_display_vol_time(self, value):
