@@ -3,7 +3,8 @@ from utils import get_resource_path
 
 SONAR_RULE = "GameSenseMonitor Sonar"
 PHONEBOX_RULE = "GameSenseMonitor PhoneBox"
-APP_EXE = get_resource_path("GameSenseMonitor.exe")
+# The app can be started from its short path (GAMESE~1), which the firewall refuses
+APP_EXE = os.path.realpath(get_resource_path("GameSenseMonitor.exe"))
 PHONEBOX_EXE = os.path.join(os.environ["LOCALAPPDATA"], "PhoneBox", "app", "PhoneBoxAgent.exe")
 PHONEBOX_PORT = 8766
 
