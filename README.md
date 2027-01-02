@@ -45,6 +45,7 @@ Several screens can be used at the same time.
 
   **IP filtering → PhoneBox** does the same for the PhoneBox app itself, with a Windows firewall rule only. It replaces all the
   existing firewall rules of PhoneBox.
+  Leave the list empty to remove the filter: PhoneBox restarts and Windows asks whether to allow it.
 
 - **PhoneBox over USB**: **Local** is enough, with no firewall rule. Run this each time the tablet is plugged in (USB debugging
   enabled), then use `http://127.0.0.1:8767/phonebox` or `http://127.0.0.1:8767/phonebox-compact`:

@@ -4,7 +4,7 @@ from utils import get_resource_path
 from popUp import Popup
 from sonarServer import is_sonar_switching
 from updater import get_available_update, download_installer
-from firewall import PHONEBOX_EXE, open_sonar, close_sonar, open_phonebox
+from firewall import PHONEBOX_EXE, open_sonar, close_sonar, open_phonebox, restart_phonebox
 from startupTask import create_startup_task, delete_startup_task
 import ipaddress, os, subprocess, threading, time, webbrowser
 
@@ -141,19 +141,21 @@ class Setting:
         return inner
 
     def set_sonar_ips(self):
-        ips = self.ask_ips("Sonar screen", "sonar_allowed_ips")
+        ips = self.ask_ips("Sonar screen", "sonar_allowed_ips", "allow every device of your private network")
         # Outside Local network, the port stays closed: the list is only saved
         if ips is not None and (self.infos["sonar_screen"] != "network" or
                 self.apply_rule(open_sonar, ips, self.infos["sonar_ui_port"])):
             self.infos["sonar_allowed_ips"] = ips
 
     def set_phonebox_ips(self):
-        ips = self.ask_ips("PhoneBox", "phonebox_allowed_ips")
+        ips = self.ask_ips("PhoneBox", "phonebox_allowed_ips", "remove the filter and restart PhoneBox")
         if ips is not None and self.apply_rule(open_phonebox, ips):
             self.infos["phonebox_allowed_ips"] = ips
+            if not ips:
+                restart_phonebox()
 
-    def ask_ips(self, target, key):
-        answer = Popup().ask_device_ips(target, ", ".join(self.infos[key]))
+    def ask_ips(self, target, key, empty_effect):
+        answer = Popup().ask_device_ips(target, ", ".join(self.infos[key]), empty_effect)
         if not answer:
             # None: cancelled, empty text: no filtering by IP
             return None if answer is None else []

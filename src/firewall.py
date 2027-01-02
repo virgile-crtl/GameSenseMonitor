@@ -33,4 +33,12 @@ def close_sonar():
 
 def open_phonebox(ips):
     delete_program_rules(PHONEBOX_EXE)
-    add_rule(PHONEBOX_RULE, PHONEBOX_EXE, ips, PHONEBOX_PORT)
+    # Without list: Windows asks again at the next start of PhoneBox, as after its installation
+    if ips:
+        add_rule(PHONEBOX_RULE, PHONEBOX_EXE, ips, PHONEBOX_PORT)
+
+def restart_phonebox():
+    result = subprocess.run(["taskkill", "/f", "/im", os.path.basename(PHONEBOX_EXE)], creationflags=subprocess.CREATE_NO_WINDOW)
+    if result.returncode == 0:
+        # Through the explorer: started directly, PhoneBox would inherit our administrator rights
+        subprocess.Popen(["explorer", PHONEBOX_EXE])

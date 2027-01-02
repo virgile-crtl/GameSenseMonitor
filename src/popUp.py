@@ -35,9 +35,9 @@ class Popup(Exception):
             "Cancel: quit", "GameSenseMonitor", 0x00000036)
         return {10: "retry", 11: "disable"}.get(result, "quit")
 
-    def ask_device_ips(self, target, current_ips):
+    def ask_device_ips(self, target, current_ips, empty_effect):
         text = (f"IP addresses of the devices allowed to access {target}, separated by commas.\n\n" +
-            "Leave empty to allow every device of your private network.")
+            f"Leave empty to {empty_effect}.")
         result = subprocess.run(["powershell", "-NoProfile", "-Command", IPS_FORM], capture_output=True, text=True,
             env={**os.environ, "FORM_TEXT": text, "CURRENT_IPS": current_ips}, creationflags=subprocess.CREATE_NO_WINDOW)
         return result.stdout.strip() if result.returncode == 0 else None
